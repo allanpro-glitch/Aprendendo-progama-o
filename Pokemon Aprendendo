@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FireRed Retrô - 151 Kanto, Sprites FRLG, TMs/HMs, Ginásios e Save</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Courier New', monospace; font-weight: bold; }
+    body {
+      background: #141824;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .screen {
+      width: 640px;
+      height: 556px;
+      background: #d8efe0;
+      border: 10px solid #232b3b;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #1c222b;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* MAPA ESTILO FIRERED */
+    .map-screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      background: #2c3e35;
+    }
+    .map-topbar {
+      background: #f8fafc;
+      border-bottom: 3px solid #243447;
+      padding: 6px 8px;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    #map-canvas {
+      display: block;
+      margin: auto;
+      background: #b8e6c1;
+      border: 3px solid #243447;
+      border-radius: 4px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+    .map-footer {
+      background: #586c80;
+      border-top: 3px solid #243447;
+      padding: 6px 8px;
+      min-height: 64px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fr-msg-box {
+      flex: 1;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      box-shadow: inset 0 0 0 2px #334155;
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+    }
+
+    /* MODAIS */
+    .modal-box {
+      display: none;
+      position: absolute;
+      inset: 20px;
+      background: #f8fafc;
+      border: 4px solid #243447;
+      border-radius: 8px;
+      padding: 12px;
+      z-index: 25;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .list-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      margin: 6px 0;
+      max-height: 190px;
+    }
+    .list-row {
+      border: 2px solid #243447;
+      border-radius: 5px;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      cursor: pointer;
+      gap: 8px;
+    }
+    .list-row:hover { background: #243447; color: #f8fafc; }
+
+    .debug-box {
+      border: 2px solid #243447;
+      border-radius: 6px;
+      background: #e2e8f0;
+      padding: 8px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .debug-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .debug-controls input,
+    .debug-controls select {
+      border: 2px solid #243447;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 10px;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+    }
+    .debug-controls input { width: 120px; }
+    .debug-controls select { flex: 1; min-width: 150px; }
+    .debug-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 2px solid #94a3b8;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 10px;
+    }
+    .debug-preview img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: #ffffff;
+      border: 1.5px solid #243447;
+      border-radius: 4px;
+    }
+
+    .ball-inspect-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #e2f1f8;
+      border: 2px solid #243447;
+      border-radius: 6px;
+      padding: 12px;
+      margin: auto 0;
+    }
+    .ball-inspect-body img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: #ffffff;
+      border: 2px solid #243447;
+      border-radius: 6px;
+    }
+    .ball-inspect-info {
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* BATALHA ESTILO FIRERED */
+    .battle-screen {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .arena {
+      position: relative;
+      height: 375px;
+      padding: 14px;
+      background:
+        radial-gradient(ellipse at 74% 34%, #88c964 0%, #68ad48 24%, transparent 25%),
+        radial-gradient(ellipse at 26% 84%, #7ec25c 0%, #589c3b 28%, transparent 29%),
+        linear-gradient(180deg, #a8dcf0 0%, #d7f0f7 56%, #89c965 56%, #66ab46 100%);
+    }
+    .hud {
+      border: 3px solid #243447;
+      border-radius: 8px 2px 8px 2px;
+      background: #f8f9fa;
+      padding: 7px 11px;
+      width: 270px;
+      box-shadow: 0 3px 0 #243447;
+      z-index: 3;
+    }
+    .enemy-hud { position: absolute; top: 14px; left: 14px; }
+    .player-hud { position: absolute; bottom: 14px; right: 14px; }
+    .type-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border: 1.5px solid #243447;
+      border-radius: 4px;
+      background: #e2e8f0;
+      float: right;
+    }
+    .party-pips { font-size: 10px; margin-top: 2px; color: #334155; }
+    .status-badges { font-size: 10px; margin-top: 2px; min-height: 13px; color: #b91c1c; }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      border: 2px solid #243447;
+      border-radius: 3px;
+      margin-top: 4px;
+      background: #334155;
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      background: #22c55e;
+      width: 100%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .hp-fill.mid { background: #eab308; }
+    .hp-fill.low { background: #ef4444; }
+    .xp-bar-bg {
+      width: 100%;
+      height: 5px;
+      border: 1px solid #243447;
+      border-radius: 2px;
+      margin-top: 4px;
+      background: #cbd5e1;
+      overflow: hidden;
+    }
+    .xp-fill { height: 100%; background: #2563eb; width: 0%; transition: width 0.25s ease; }
+
+    .sprite-img {
+      position: absolute;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.28));
+      z-index: 2;
+    }
+    .enemy-sprite {
+      width: 148px;
+      height: 148px;
+      top: 28px;
+      right: 52px;
+    }
+    .player-sprite {
+      width: 168px;
+      height: 168px;
+      bottom: 8px;
+      left: 44px;
+    }
+
+    .shake { animation: shake 0.25s; }
+    .dodge { animation: dodge 0.3s; }
+    .capture-anim { animation: capturePulse 0.6s infinite; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    @keyframes dodge {
+      0%, 100% { transform: translateX(0); opacity: 1; }
+      50% { transform: translateX(22px); opacity: 0.4; }
+    }
+    @keyframes capturePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(0.62); }
+    }
+
+    .textbox {
+      height: 158px;
+      border-top: 4px solid #243447;
+      background: #243447;
+      padding: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .log {
+      flex: 1;
+      background: #f8fafc;
+      border: 3px solid #94a3b8;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      color: #1e293b;
+    }
+    .action-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 310px;
+      background: #f8fafc;
+      border: 3px solid #94a3b8;
+      border-radius: 6px;
+      padding: 6px;
+    }
+    button {
+      background: #ffffff;
+      border: 2px solid #243447;
+      border-radius: 4px;
+      color: #1e293b;
+      cursor: pointer;
+      font-size: 10px;
+      padding: 4px 7px;
+      text-align: center;
+    }
+    button.selected:not(:disabled),
+    button:hover:not(:disabled) {
+      background: #243447;
+      color: #f8fafc;
+    }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    .move-meta { display: block; font-size: 9px; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div class="screen">
+
+    <div id="map-screen" class="map-screen">
+      <div class="map-topbar">
+        <span id="map-area-info">PALLET TOWN</span>
+        <span id="map-partner-info">SEM POKÉMON</span>
+        <span id="map-badges-info">INSÍGNIAS: 0/2</span>
+        <div>
+          <button onclick="toggleTeamModal(this)">EQUIPE / DEX [E]</button>
+          <button onclick="toggleTmModal(this)">TMs/HMs [M]</button>
+          <button onclick="healParty(this)">CURAR [C]</button>
+        </div>
+      </div>
+
+      <canvas id="map-canvas" width="512" height="352"></canvas>
+
+      <div class="map-footer">
+        <div id="map-msg" class="fr-msg-box">PALLET TOWN — Escolha um Pokémon nas Pokébolas antes de seguir à direita!</div>
+        <button onclick="resetSaveData(this)">NOVO SAVE</button>
+      </div>
+
+      <!-- MODAL DE INSPEÇÃO DA POKÉBOLA -->
+      <div id="ball-modal" class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="ball-modal-title">POKÉBOLA NA MESA</span>
+          <button onclick="closeBallModal(this)">FECHAR [ESC]</button>
+        </div>
+        <div class="ball-inspect-body">
+          <img id="ball-inspect-img" src="" alt="Pokémon">
+          <div id="ball-inspect-info" class="ball-inspect-info"></div>
+        </div>
+        <div class="modal-actions">
+          <button onclick="closeBallModal(this)">DEIXAR AÍ</button>
+          <button id="ball-confirm-btn" class="selected" onclick="confirmStarterFromBall(this)">ESCOLHER ESTE POKÉMON</button>
+        </div>
+      </div>
+
+      <!-- MODAL DA EQUIPE + SELETOR RÁPIDO POKÉDEX / DEBUG -->
+      <div id="team-modal" class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span>SUA EQUIPE (Clique para líder) &amp; SELETOR POKÉDEX 151</span>
+          <button onclick="toggleTeamModal(this)">FECHAR [E]</button>
+        </div>
+        <div id="team-list" class="list-scroll"></div>
+
+        <div class="debug-box">
+          <div style="font-size:10px; color:#0f172a;">SELETOR RÁPIDO POKÉDEX / DEBUG (151 KANTO)</div>
+          <div class="debug-controls">
+            <input id="dex-search-input" type="text" placeholder="Nº ou Nome..." oninput="filterDexSelect()" />
+            <select id="dex-species-select" onchange="updateDexPreview()"></select>
+            <select id="dex-level-select" onchange="updateDexPreview()">
+              <option value="5">Lv.5</option>
+              <option value="15">Lv.15</option>
+              <option value="30" selected>Lv.30</option>
+              <option value="50">Lv.50</option>
+              <option value="100">Lv.100</option>
+            </select>
+          </div>
+          <div class="debug-preview">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img id="dex-preview-img" src="" alt="Preview">
+              <div id="dex-preview-meta">Selecione um Pokémon</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button onclick="spawnSelectedDexMon(false)">+ EQUIPE</button>
+              <button class="selected" onclick="spawnSelectedDexMon(true)">VIRAR LÍDER</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DE TMs e HMs -->
+      <div id="tm-modal" class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="tm-modal-title">BOLSA DE TMs &amp; HMs (FIRERED)</span>
+          <button onclick="toggleTmModal(this)">FECHAR [M]</button>
+        </div>
+        <div id="tm-list" class="list-scroll"></div>
+        <div id="tm-hint" style="font-size:11px;">HMs são reutilizáveis; TMs ensinam golpes ao Pokémon líder.</div>
+      </div>
+    </div>
+
+    <div id="battle-screen" class="battle-screen">
+      <div class="arena">
+        <div class="hud enemy-hud">
+          <div>
+            <span id="enemy-name">RIVAL Lv.5</span>
+            <span id="enemy-type" class="type-tag">TIPO</span>
+          </div>
+          <div id="enemy-party-pips" class="party-pips"></div>
+          <div class="bar-bg"><div id="enemy-hp" class="hp-fill"></div></div>
+          <div id="enemy-status" class="status-badges"></div>
+        </div>
+        <img id="enemy-sprite" class="sprite-img enemy-sprite" src="" alt="Inimigo">
+
+        <img id="player-sprite" class="sprite-img player-sprite" src="" alt="Aliado">
+        <div class="hud player-hud">
+          <div>
+            <span id="player-name">ALIADO Lv.5</span>
+            <span id="player-type" class="type-tag">TIPO</span>
+          </div>
+          <div id="player-party-pips" class="party-pips"></div>
+          <div class="bar-bg"><div id="player-hp" class="hp-fill"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:10px; margin-top:3px;">
+            <span id="hp-text">HP: 20/20</span>
+            <span id="player-status" style="color:#b91c1c;"></span>
+          </div>
+          <div class="xp-bar-bg"><div id="player-xp" class="xp-fill"></div></div>
+        </div>
+      </div>
+      <div class="textbox">
+        <div id="log" class="log">Um oponente apareceu!</div>
+        <div id="action-panel" class="action-panel"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    var SAVE_KEY = 'firered_kanto151_save_v3';
+    var FRLG_FRONT_BASE = 'https://img.pokemondb.net/sprites/firered-leafgreen/normal';
+    var FRLG_BACK_BASE = 'https://img.pokemondb.net/sprites/firered-leafgreen/back-normal';
+
+    var TYPE_COLORS = {
+      GRASS: '#4ade80',
+      FIRE: '#fb923c',
+      WATER: '#60a5fa',
+      ELECTRIC: '#facc15',
+      ROCK: '#a8a29e',
+      GROUND: '#d97706',
+      POISON: '#c084fc',
+      PSYCHIC: '#f472b6',
+      ICE: '#67e8f9',
+      DRAGON: '#818cf8',
+      GHOST: '#a78bfa',
+      BUG: '#a3e635',
+      FIGHTING: '#f87171',
+      NORMAL: '#e2e8f0'
+    };
+
+    var SPECIAL_SPRITE_SLUGS = {
+      29: 'nidoran-f',
+      32: 'nidoran-m',
+      83: 'farfetchd',
+      122: 'mr-mime'
+    };
+
+    function getPokemonSpriteSlug(dexNum, name) {
+      if (SPECIAL_SPRITE_SLUGS[dexNum]) return SPECIAL_SPRITE_SLUGS[dexNum];
+      return name.toLowerCase().replace(/[^a-z0-9-]/g, '');
+    }
+
+    function releaseFocus(btn) {
+      if (btn && typeof btn.blur === 'function') btn.blur();
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+
+    function makeSpeciesFallbackSprite(sp) {
+      var c = document.createElement('canvas');
+      c.width = 96;
+      c.height = 96;
+      var ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 96, 96);
+      ctx.strokeStyle = '#243447';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, 88, 88);
+
+      var accent = TYPE_COLORS[sp.type] || '#94a3b8';
+      ctx.fillStyle = accent;
+      ctx.fillRect(10, 10, 76, 48);
+      ctx.strokeStyle = '#243447';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, 10, 76, 48);
+
+      var seed = (sp.dex || 1) * 37;
+      ctx.fillStyle = '#1e293b';
+      var bodyW = 24 + ((seed >> 2) % 24);
+      var bodyH = 18 + ((seed >> 4) % 16);
+      var bx = Math.floor(48 - bodyW / 2);
+      var by = Math.floor(34 - bodyH / 2);
+      ctx.fillRect(bx, by, bodyW, bodyH);
+      if (seed % 2 === 0) ctx.fillRect(bx + 4, by - 6, 8, 6);
+      if ((seed >> 1) % 2 === 0) ctx.fillRect(bx + bodyW - 12, by - 6, 8, 6);
+
+      ctx.fillStyle = '#243447';
+      ctx.font = 'bold 11px Courier New';
+      ctx.fillText('#' + String(sp.dex || 0).padStart(3, '0') + ' ' + sp.type, 10, 72);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px Courier New';
+      ctx.fillText((sp.name || 'KANTO').slice(0, 11), 10, 86);
+      return c.toDataURL();
+    }
+
+    function mirrorFrontSpriteDataUrl(frontUrl, sp, cb) {
+      var probe = new Image();
+      probe.crossOrigin = 'anonymous';
+      probe.onload = function () {
+        try {
+          var c = document.createElement('canvas');
+          c.width = probe.naturalWidth || 96;
+          c.height = probe.naturalHeight || 96;
+          var ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.translate(c.width, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(probe, 0, 0, c.width, c.height);
+          cb(c.toDataURL());
+        } catch (err) {
+          cb(makeSpeciesFallbackSprite(sp));
+        }
+      };
+      probe.onerror = function () {
+        cb(makeSpeciesFallbackSprite(sp));
+      };
+      probe.src = frontUrl;
+    }
+
+    function applySpriteWithFallback(imgEl, src, sp, isBack) {
+      var fallbackUrl = makeSpeciesFallbackSprite(sp || { dex: 1, name: 'BULBASAUR', type: 'GRASS' });
+      imgEl.onerror = function () {
+        imgEl.onerror = null;
+        if (isBack && sp && sp.frontSprite) {
+          mirrorFrontSpriteDataUrl(sp.frontSprite, sp, function (mirrored) {
+            imgEl.src = mirrored;
+          });
+        } else {
+          imgEl.src = fallbackUrl;
+        }
+      };
+      imgEl.src = src || fallbackUrl;
+    }
+
+    function defaultMovesForType(typeName, extraMove) {
+      var byType = {
+        GRASS: [
+          { name: 'Tackle', type: 'NORMAL', category: 'damage', power: 35, acc: 95, critRate: 0.06 },
+          { name: 'Razor Leaf', type: 'GRASS', category: 'damage', power: 55, acc: 95, critRate: 0.18 },
+          { name: 'Leech Seed', type: 'GRASS', category: 'leech', power: 0, acc: 90 },
+          { name: 'Sleep Powder', type: 'GRASS', category: 'status', status: 'SLP', acc: 75 }
+        ],
+        FIRE: [
+          { name: 'Scratch', type: 'NORMAL', category: 'damage', power: 40, acc: 100, critRate: 0.06 },
+          { name: 'Ember', type: 'FIRE', category: 'damage', power: 45, acc: 100, critRate: 0.08, statusChance: 0.2, status: 'BRN' },
+          { name: 'Growl', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 95 },
+          { name: 'Smokescreen', type: 'NORMAL', category: 'buff_spd', power: 0, acc: 100 }
+        ],
+        WATER: [
+          { name: 'Tackle', type: 'NORMAL', category: 'damage', power: 35, acc: 95, critRate: 0.06 },
+          { name: 'Water Gun', type: 'WATER', category: 'damage', power: 45, acc: 100, critRate: 0.08 },
+          { name: 'Bubble', type: 'WATER', category: 'damage', power: 35, acc: 100, critRate: 0.08 },
+          { name: 'Withdraw', type: 'NORMAL', category: 'buff_atk', power: 0, acc: 100 }
+        ],
+        ELECTRIC: [
+          { name: 'Quick Attack', type: 'NORMAL', category: 'damage', power: 40, acc: 100, critRate: 0.08 },
+          { name: 'Thunder Shock', type: 'ELECTRIC', category: 'damage', power: 45, acc: 100, critRate: 0.08, statusChance: 0.2, status: 'PAR' },
+          { name: 'Thunder Wave', type: 'ELECTRIC', category: 'status', status: 'PAR', acc: 95 },
+          { name: 'Agility', type: 'NORMAL', category: 'buff_spd', power: 0, acc: 100 }
+        ],
+        ROCK: [
+          { name: 'Tackle', type: 'NORMAL', category: 'damage', power: 35, acc: 95, critRate: 0.06 },
+          { name: 'Rock Throw', type: 'ROCK', category: 'damage', power: 50, acc: 90, critRate: 0.1 },
+          { name: 'Defense Curl', type: 'NORMAL', category: 'buff_atk', power: 0, acc: 100 },
+          { name: 'Leer', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 95 }
+        ],
+        GROUND: [
+          { name: 'Scratch', type: 'NORMAL', category: 'damage', power: 40, acc: 100, critRate: 0.06 },
+          { name: 'Mud Slap', type: 'GROUND', category: 'damage', power: 45, acc: 100, critRate: 0.08 },
+          { name: 'Sand Attack', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 95 },
+          { name: 'Howl', type: 'NORMAL', category: 'buff_atk', power: 0, acc: 100 }
+        ],
+        POISON: [
+          { name: 'Poison Sting', type: 'POISON', category: 'damage', power: 35, acc: 100, critRate: 0.08 },
+          { name: 'Sludge', type: 'POISON', category: 'damage', power: 55, acc: 100, critRate: 0.1 },
+          { name: 'Bite', type: 'NORMAL', category: 'damage', power: 50, acc: 100, critRate: 0.12 },
+          { name: 'Screech', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 90 }
+        ],
+        PSYCHIC: [
+          { name: 'Confusion', type: 'PSYCHIC', category: 'damage', power: 50, acc: 100, critRate: 0.1 },
+          { name: 'Psybeam', type: 'PSYCHIC', category: 'damage', power: 60, acc: 100, critRate: 0.12 },
+          { name: 'Calm Mind', type: 'PSYCHIC', category: 'buff_atk', power: 0, acc: 100 },
+          { name: 'Hypnosis', type: 'PSYCHIC', category: 'status', status: 'SLP', acc: 75 }
+        ],
+        ICE: [
+          { name: 'Ice Shard', type: 'ICE', category: 'damage', power: 45, acc: 100, critRate: 0.1 },
+          { name: 'Aurora Beam', type: 'ICE', category: 'damage', power: 60, acc: 100, critRate: 0.1 },
+          { name: 'Mist', type: 'ICE', category: 'buff_spd', power: 0, acc: 100 },
+          { name: 'Leer', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 95 }
+        ],
+        DRAGON: [
+          { name: 'Dragon Rage', type: 'DRAGON', category: 'damage', power: 55, acc: 100, critRate: 0.12 },
+          { name: 'Wing Attack', type: 'FLYING', category: 'damage', power: 55, acc: 100, critRate: 0.1 },
+          { name: 'Dragon Dance', type: 'DRAGON', category: 'buff_spd', power: 0, acc: 100 },
+          { name: 'Leer', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 95 }
+        ],
+        GHOST: [
+          { name: 'Lick', type: 'GHOST', category: 'damage', power: 40, acc: 100, critRate: 0.1 },
+          { name: 'Night Shade', type: 'GHOST', category: 'damage', power: 55, acc: 100, critRate: 0.1 },
+          { name: 'Confuse Ray', type: 'GHOST', category: 'status', status: 'PAR', acc: 90 },
+          { name: 'Spite', type: 'GHOST', category: 'debuff_def', power: 0, acc: 95 }
+        ],
+        BUG: [
+          { name: 'String Shot', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 95 },
+          { name: 'Bug Bite', type: 'BUG', category: 'damage', power: 50, acc: 100, critRate: 0.12 },
+          { name: 'Tackle', type: 'NORMAL', category: 'damage', power: 35, acc: 95, critRate: 0.06 },
+          { name: 'Stun Spore', type: 'GRASS', category: 'status', status: 'PAR', acc: 80 }
+        ],
+        FIGHTING: [
+          { name: 'Karate Chop', type: 'FIGHTING', category: 'damage', power: 50, acc: 100, critRate: 0.18 },
+          { name: 'Low Kick', type: 'FIGHTING', category: 'damage', power: 55, acc: 100, critRate: 0.1 },
+          { name: 'Focus Energy', type: 'NORMAL', category: 'buff_atk', power: 0, acc: 100 },
+          { name: 'Leer', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 95 }
+        ],
+        NORMAL: [
+          { name: 'Tackle', type: 'NORMAL', category: 'damage', power: 35, acc: 95, critRate: 0.06 },
+          { name: 'Quick Attack', type: 'NORMAL', category: 'damage', power: 45, acc: 100, critRate: 0.1 },
+          { name: 'Growl', type: 'NORMAL', category: 'debuff_def', power: 0, acc: 95 },
+          { name: 'Agility', type: 'NORMAL', category: 'buff_spd', power: 0, acc: 100 }
+        ]
+      };
+      var list = (byType[typeName] || byType.NORMAL).map(function (m) {
+        return Object.assign({}, m);
+      });
+      if (extraMove) {
+        list[1] = Object.assign({}, extraMove);
+      }
+      return list;
+    }
+
+    var KANTO_151 = [
+      [1, 'BULBASAUR', 'GRASS', 45, 49, 49, 45, 2],
+      [2, 'IVYSAUR', 'GRASS', 60, 62, 63, 60, 3],
+      [3, 'VENUSAUR', 'GRASS', 80, 82, 83, 80, null],
+      [4, 'CHARMANDER', 'FIRE', 39, 52, 43, 65, 5],
+      [5, 'CHARMELEON', 'FIRE', 58, 64, 58, 80, 6],
+      [6, 'CHARIZARD', 'FIRE', 78, 84, 78, 100, null],
+      [7, 'SQUIRTLE', 'WATER', 44, 48, 65, 43, 8],
+      [8, 'WARTORTLE', 'WATER', 59, 63, 80, 58, 9],
+      [9, 'BLASTOISE', 'WATER', 79, 83, 100, 78, null],
+      [10, 'CATERPIE', 'BUG', 45, 30, 35, 45, 11],
+      [11, 'METAPOD', 'BUG', 50, 20, 55, 30, 12],
+      [12, 'BUTTERFREE', 'BUG', 60, 45, 50, 70, null],
+      [13, 'WEEDLE', 'BUG', 40, 35, 30, 50, 14],
+      [14, 'KAKUNA', 'BUG', 45, 25, 50, 35, 15],
+      [15, 'BEEDRILL', 'BUG', 65, 80, 40, 75, null],
+      [16, 'PIDGEY', 'NORMAL', 40, 45, 40, 56, 17],
+      [17, 'PIDGEOTTO', 'NORMAL', 63, 60, 55, 71, 18],
+      [18, 'PIDGEOT', 'NORMAL', 83, 80, 75, 91, null],
+      [19, 'RATTATA', 'NORMAL', 30, 56, 35, 72, 20],
+      [20, 'RATICATE', 'NORMAL', 55, 81, 60, 97, null],
+      [21, 'SPEAROW', 'NORMAL', 40, 60, 30, 70, 22],
+      [22, 'FEAROW', 'NORMAL', 65, 90, 65, 100, null],
+      [23, 'EKANS', 'POISON', 35, 60, 44, 55, 24],
+      [24, 'ARBOK', 'POISON', 60, 85, 69, 80, null],
+      [25, 'PIKACHU', 'ELECTRIC', 35, 55, 30, 90, 26],
+      [26, 'RAICHU', 'ELECTRIC', 60, 90, 55, 100, null],
+      [27, 'SANDSHREW', 'GROUND', 50, 75, 85, 40, 28],
+      [28, 'SANDSLASH', 'GROUND', 75, 100, 110, 65, null],
+      [29, 'NIDORAN♀', 'POISON', 55, 47, 52, 41, 30],
+      [30, 'NIDORINA', 'POISON', 70, 62, 67, 56, 31],
+      [31, 'NIDOQUEEN', 'POISON', 90, 82, 87, 76, null],
+      [32, 'NIDORAN♂', 'POISON', 46, 57, 40, 50, 33],
+      [33, 'NIDORINO', 'POISON', 61, 72, 57, 65, 34],
+      [34, 'NIDOKING', 'POISON', 81, 92, 77, 85, null],
+      [35, 'CLEFAIRY', 'NORMAL', 70, 45, 48, 35, 36],
+      [36, 'CLEFABLE', 'NORMAL', 95, 70, 73, 60, null],
+      [37, 'VULPIX', 'FIRE', 38, 41, 40, 65, 38],
+      [38, 'NINETALES', 'FIRE', 73, 76, 75, 100, null],
+      [39, 'JIGGLYPUFF', 'NORMAL', 115, 45, 20, 20, 40],
+      [40, 'WIGGLYTUFF', 'NORMAL', 140, 70, 45, 45, null],
+      [41, 'ZUBAT', 'POISON', 40, 45, 35, 55, 42],
+      [42, 'GOLBAT', 'POISON', 75, 80, 70, 90, null],
+      [43, 'ODDISH', 'GRASS', 45, 50, 55, 30, 44],
+      [44, 'GLOOM', 'GRASS', 60, 65, 70, 40, 45],
+      [45, 'VILEPLUME', 'GRASS', 75, 80, 85, 50, null],
+      [46, 'PARAS', 'BUG', 35, 70, 55, 25, 47],
+      [47, 'PARASECT', 'BUG', 60, 95, 80, 30, null],
+      [48, 'VENONAT', 'BUG', 60, 55, 50, 45, 49],
+      [49, 'VENOMOTH', 'BUG', 70, 65, 60, 90, null],
+      [50, 'DIGLETT', 'GROUND', 10, 55, 25, 95, 51],
+      [51, 'DUGTRIO', 'GROUND', 35, 80, 50, 120, null],
+      [52, 'MEOWTH', 'NORMAL', 40, 45, 35, 90, 53],
+      [53, 'PERSIAN', 'NORMAL', 65, 70, 60, 115, null],
+      [54, 'PSYDUCK', 'WATER', 50, 52, 48, 55, 55],
+      [55, 'GOLDUCK', 'WATER', 80, 82, 78, 85, null],
+      [56, 'MANKEY', 'FIGHTING', 40, 80, 35, 70, 57],
+      [57, 'PRIMEAPE', 'FIGHTING', 65, 105, 60, 95, null],
+      [58, 'GROWLITHE', 'FIRE', 55, 70, 45, 60, 59],
+      [59, 'ARCANINE', 'FIRE', 90, 110, 80, 95, null],
+      [60, 'POLIWAG', 'WATER', 40, 50, 40, 90, 61],
+      [61, 'POLIWHIRL', 'WATER', 65, 65, 65, 90, 62],
+      [62, 'POLIWRATH', 'WATER', 90, 85, 95, 70, null],
+      [63, 'ABRA', 'PSYCHIC', 25, 20, 15, 90, 64],
+      [64, 'KADABRA', 'PSYCHIC', 40, 35, 30, 105, 65],
+      [65, 'ALAKAZAM', 'PSYCHIC', 55, 50, 45, 120, null],
+      [66, 'MACHOP', 'FIGHTING', 70, 80, 50, 35, 67],
+      [67, 'MACHOKE', 'FIGHTING', 80, 100, 70, 45, 68],
+      [68, 'MACHAMP', 'FIGHTING', 90, 130, 80, 55, null],
+      [69, 'BELLSPROUT', 'GRASS', 50, 75, 35, 40, 70],
+      [70, 'WEEPINBELL', 'GRASS', 65, 90, 50, 55, 71],
+      [71, 'VICTREEBEL', 'GRASS', 80, 105, 65, 70, null],
+      [72, 'TENTACOOL', 'WATER', 40, 40, 35, 70, 73],
+      [73, 'TENTACRUEL', 'WATER', 80, 70, 65, 100, null],
+      [74, 'GEODUDE', 'ROCK', 40, 80, 100, 20, 75],
+      [75, 'GRAVELER', 'ROCK', 55, 95, 115, 35, 76],
+      [76, 'GOLEM', 'ROCK', 80, 110, 130, 45, null],
+      [77, 'PONYTA', 'FIRE', 50, 85, 55, 90, 78],
+      [78, 'RAPIDASH', 'FIRE', 65, 100, 70, 105, null],
+      [79, 'SLOWPOKE', 'WATER', 90, 65, 65, 15, 80],
+      [80, 'SLOWBRO', 'WATER', 95, 75, 110, 30, null],
+      [81, 'MAGNEMITE', 'ELECTRIC', 25, 35, 70, 45, 82],
+      [82, 'MAGNETON', 'ELECTRIC', 50, 60, 95, 70, null],
+      [83, 'FARFETCH\'D', 'NORMAL', 52, 65, 55, 60, null],
+      [84, 'DODUO', 'NORMAL', 35, 85, 45, 75, 85],
+      [85, 'DODRIO', 'NORMAL', 60, 110, 70, 100, null],
+      [86, 'SEEL', 'WATER', 65, 45, 55, 45, 87],
+      [87, 'DEWGONG', 'WATER', 90, 70, 80, 70, null],
+      [88, 'GRIMER', 'POISON', 80, 80, 50, 25, 89],
+      [89, 'MUK', 'POISON', 105, 105, 75, 50, null],
+      [90, 'SHELLDER', 'WATER', 30, 65, 100, 40, 91],
+      [91, 'CLOYSTER', 'WATER', 50, 95, 180, 70, null],
+      [92, 'GASTLY', 'GHOST', 30, 35, 30, 80, 93],
+      [93, 'HAUNTER', 'GHOST', 45, 50, 45, 95, 94],
+      [94, 'GENGAR', 'GHOST', 60, 65, 60, 110, null],
+      [95, 'ONIX', 'ROCK', 35, 45, 160, 70, null],
+      [96, 'DROWZEE', 'PSYCHIC', 60, 48, 45, 42, 97],
+      [97, 'HYPNO', 'PSYCHIC', 85, 73, 70, 67, null],
+      [98, 'KRABBY', 'WATER', 30, 105, 90, 50, 99],
+      [99, 'KINGLER', 'WATER', 55, 130, 115, 75, null],
+      [100, 'VOLTORB', 'ELECTRIC', 40, 30, 50, 100, 101],
+      [101, 'ELECTRODE', 'ELECTRIC', 60, 50, 70, 140, null],
+      [102, 'EXEGGCUTE', 'GRASS', 60, 40, 80, 40, 103],
+      [103, 'EXEGGUTOR', 'GRASS', 95, 95, 85, 55, null],
+      [104, 'CUBONE', 'GROUND', 50, 50, 95, 35, 105],
+      [105, 'MAROWAK', 'GROUND', 60, 80, 110, 45, null],
+      [106, 'HITMONLEE', 'FIGHTING', 50, 120, 53, 87, null],
+      [107, 'HITMONCHAN', 'FIGHTING', 50, 105, 79, 76, null],
+      [108, 'LICKITUNG', 'NORMAL', 90, 55, 75, 30, null],
+      [109, 'KOFFING', 'POISON', 40, 65, 95, 35, 110],
+      [110, 'WEEZING', 'POISON', 65, 90, 120, 60, null],
+      [111, 'RHYHORN', 'GROUND', 80, 85, 95, 25, 112],
+      [112, 'RHYDON', 'GROUND', 105, 130, 120, 40, null],
+      [113, 'CHANSEY', 'NORMAL', 250, 5, 5, 50, null],
+      [114, 'TANGELA', 'GRASS', 65, 55, 115, 60, null],
+      [115, 'KANGASKHAN', 'NORMAL', 105, 95, 80, 90, null],
+      [116, 'HORSEA', 'WATER', 30, 40, 70, 60, 117],
+      [117, 'SEADRA', 'WATER', 55, 65, 95, 85, null],
+      [118, 'GOLDEEN', 'WATER', 45, 67, 60, 63, 119],
+      [119, 'SEAKING', 'WATER', 80, 92, 65, 68, null],
+      [120, 'STARYU', 'WATER', 30, 45, 55, 85, 121],
+      [121, 'STARMIE', 'WATER', 60, 75, 85, 115, null],
+      [122, 'MR. MIME', 'PSYCHIC', 40, 45, 65, 90, null],
+      [123, 'SCYTHER', 'BUG', 70, 110, 80, 105, null],
+      [124, 'JYNX', 'ICE', 65, 50, 35, 95, null],
+      [125, 'ELECTABUZZ', 'ELECTRIC', 65, 83, 57, 105, null],
+      [126, 'MAGMAR', 'FIRE', 65, 95, 57, 93, null],
+      [127, 'PINSIR', 'BUG', 65, 125, 100, 85, null],
+      [128, 'TAUROS', 'NORMAL', 75, 100, 95, 110, null],
+      [129, 'MAGIKARP', 'WATER', 20, 10, 55, 80, 130],
+      [130, 'GYARADOS', 'WATER', 95, 125, 79, 81, null],
+      [131, 'LAPRAS', 'WATER', 130, 85, 80, 60, null],
+      [132, 'DITTO', 'NORMAL', 48, 48, 48, 48, null],
+      [133, 'EEVEE', 'NORMAL', 55, 55, 50, 55, null],
+      [134, 'VAPOREON', 'WATER', 130, 65, 60, 65, null],
+      [135, 'JOLTEON', 'ELECTRIC', 65, 65, 60, 130, null],
+      [136, 'FLAREON', 'FIRE', 65, 130, 60, 65, null],
+      [137, 'PORYGON', 'NORMAL', 65, 60, 70, 40, null],
+      [138, 'OMANYTE', 'ROCK', 35, 40, 100, 35, 139],
+      [139, 'OMASTAR', 'ROCK', 70, 60, 125, 55, null],
+      [140, 'KABUTO', 'ROCK', 30, 80, 90, 55, 141],
+      [141, 'KABUTOPS', 'ROCK', 60, 115, 105, 80, null],
+      [142, 'AERODACTYL', 'ROCK', 80, 105, 65, 130, null],
+      [143, 'SNORLAX', 'NORMAL', 160, 110, 65, 30, null],
+      [144, 'ARTICUNO', 'ICE', 90, 85, 100, 85, null],
+      [145, 'ZAPDOS', 'ELECTRIC', 90, 90, 85, 100, null],
+      [146, 'MOLTRES', 'FIRE', 90, 100, 90, 90, null],
+      [147, 'DRATINI', 'DRAGON', 41, 64, 45, 50, 148],
+      [148, 'DRAGONAIR', 'DRAGON', 61, 84, 65, 70, 149],
+      [149, 'DRAGONITE', 'DRAGON', 91, 134, 95, 80, null],
+      [150, 'MEWTWO', 'PSYCHIC', 106, 110, 90, 130, null],
+      [151, 'MEW', 'PSYCHIC', 100, 100, 100, 100, null]
+    ];
+
+    var SPECIES = {};
+    var DEX_TO_KEY = {};
+    for (var kIdx = 0; kIdx < KANTO_151.length; kIdx++) {
+      var row = KANTO_151[kIdx];
+      var dexNum = row[0];
+      var key = 'dex_' + dexNum;
+      var slug = getPokemonSpriteSlug(dexNum, row[1]);
+      DEX_TO_KEY[dexNum] = key;
+      SPECIES[key] = {
+        dex: dexNum,
+        key: key,
+        slug: slug,
+        name: row[1],
+        type: row[2],
+        baseHp: row[3],
+        baseAtk: row[4],
+        baseDef: row[5],
+        baseSpd: row[6],
+        evoDex: row[7],
+        evoLevel: row[7] ? (dexNum === 129 ? 10 : 7) : null,
+        frontSprite: FRLG_FRONT_BASE + '/' + slug + '.png',
+        backSprite: FRLG_BACK_BASE + '/' + slug + '.png',
+        moves: defaultMovesForType(row[2])
+      };
+    }
+
+    SPECIES.planta = SPECIES[DEX_TO_KEY[1]];
+    SPECIES.fogo = SPECIES[DEX_TO_KEY[4]];
+    SPECIES.agua = SPECIES[DEX_TO_KEY[7]];
+
+    var TM_HM_CATALOG = {
+      TM03: { code: 'TM03', name: 'Water Pulse', isHm: false, move: { name: 'Water Pulse', type: 'WATER', category: 'damage', power: 60, acc: 100, critRate: 0.1 } },
+      TM13: { code: 'TM13', name: 'Ice Beam', isHm: false, move: { name: 'Ice Beam', type: 'ICE', category: 'damage', power: 90, acc: 100, critRate: 0.1 } },
+      TM24: { code: 'TM24', name: 'Thunderbolt', isHm: false, move: { name: 'Thunderbolt', type: 'ELECTRIC', category: 'damage', power: 90, acc: 100, critRate: 0.1, statusChance: 0.1, status: 'PAR' } },
+      TM26: { code: 'TM26', name: 'Earthquake', isHm: false, move: { name: 'Earthquake', type: 'GROUND', category: 'damage', power: 100, acc: 100, critRate: 0.1 } },
+      TM29: { code: 'TM29', name: 'Psychic', isHm: false, move: { name: 'Psychic', type: 'PSYCHIC', category: 'damage', power: 90, acc: 100, critRate: 0.1, statusChance: 0.1, status: 'PAR' } },
+      TM35: { code: 'TM35', name: 'Flamethrower', isHm: false, move: { name: 'Flamethrower', type: 'FIRE', category: 'damage', power: 90, acc: 100, critRate: 0.1, statusChance: 0.1, status: 'BRN' } },
+      TM39: { code: 'TM39', name: 'Rock Tomb', isHm: false, move: { name: 'Rock Tomb', type: 'ROCK', category: 'damage', power: 60, acc: 95, critRate: 0.1 } },
+      HM01: { code: 'HM01', name: 'Cut', isHm: true, fieldAction: 'cut', move: { name: 'Cut', type: 'NORMAL', category: 'damage', power: 50, acc: 95, critRate: 0.12 } },
+      HM03: { code: 'HM03', name: 'Surf', isHm: true, move: { name: 'Surf', type: 'WATER', category: 'damage', power: 95, acc: 100, critRate: 0.1 } },
+      HM04: { code: 'HM04', name: 'Strength', isHm: true, move: { name: 'Strength', type: 'NORMAL', category: 'damage', power: 80, acc: 100, critRate: 0.1 } },
+      HM06: { code: 'HM06', name: 'Rock Smash', isHm: true, fieldAction: 'smash', move: { name: 'Rock Smash', type: 'FIGHTING', category: 'damage', power: 40, acc: 100, critRate: 0.12 } }
+    };
+
+    var TYPE_CHART = {
+      FIRE:     { GRASS: 2, WATER: 0.5, FIRE: 0.5, BUG: 2, ROCK: 0.5, ICE: 2, DRAGON: 0.5, NORMAL: 1, ELECTRIC: 1, GROUND: 1, POISON: 1, PSYCHIC: 1, GHOST: 1, FIGHTING: 1 },
+      WATER:    { FIRE: 2, GRASS: 0.5, WATER: 0.5, ROCK: 2, GROUND: 2, DRAGON: 0.5, NORMAL: 1, ELECTRIC: 1, POISON: 1, PSYCHIC: 1, ICE: 1, GHOST: 1, BUG: 1, FIGHTING: 1 },
+      GRASS:    { WATER: 2, FIRE: 0.5, GRASS: 0.5, ROCK: 2, GROUND: 2, POISON: 0.5, BUG: 0.5, DRAGON: 0.5, NORMAL: 1, ELECTRIC: 1, PSYCHIC: 1, ICE: 1, GHOST: 1, FIGHTING: 1 },
+      ELECTRIC: { WATER: 2, GRASS: 0.5, ELECTRIC: 0.5, GROUND: 0.25, DRAGON: 0.5, NORMAL: 1, FIRE: 1, ROCK: 1, POISON: 1, PSYCHIC: 1, ICE: 1, GHOST: 1, BUG: 1, FIGHTING: 1 },
+      ROCK:     { FIRE: 2, ICE: 2, BUG: 2, GROUND: 0.5, FIGHTING: 0.5, WATER: 1, GRASS: 1, ELECTRIC: 1, ROCK: 1, POISON: 1, PSYCHIC: 1, GHOST: 1, DRAGON: 1, NORMAL: 1 },
+      GROUND:   { FIRE: 2, ELECTRIC: 2, ROCK: 2, POISON: 2, GRASS: 0.5, BUG: 0.5, WATER: 1, GROUND: 1, PSYCHIC: 1, ICE: 1, GHOST: 1, DRAGON: 1, FIGHTING: 1, NORMAL: 1 },
+      POISON:   { GRASS: 2, POISON: 0.5, GROUND: 0.5, ROCK: 0.5, GHOST: 0.5, FIRE: 1, WATER: 1, ELECTRIC: 1, PSYCHIC: 1, ICE: 1, BUG: 1, FIGHTING: 1, DRAGON: 1, NORMAL: 1 },
+      PSYCHIC:  { FIGHTING: 2, POISON: 2, PSYCHIC: 0.5, FIRE: 1, WATER: 1, GRASS: 1, ELECTRIC: 1, ROCK: 1, GROUND: 1, ICE: 1, GHOST: 1, BUG: 1, DRAGON: 1, NORMAL: 1 },
+      ICE:      { GRASS: 2, GROUND: 2, DRAGON: 2, FIRE: 0.5, WATER: 0.5, ICE: 0.5, ROCK: 1, ELECTRIC: 1, POISON: 1, PSYCHIC: 1, GHOST: 1, BUG: 1, FIGHTING: 1, NORMAL: 1 },
+      DRAGON:   { DRAGON: 2, FIRE: 1, WATER: 1, GRASS: 1, ELECTRIC: 1, ROCK: 1, GROUND: 1, POISON: 1, PSYCHIC: 1, ICE: 1, GHOST: 1, BUG: 1, FIGHTING: 1, NORMAL: 1 },
+      GHOST:    { GHOST: 2, PSYCHIC: 2, NORMAL: 0, FIRE: 1, WATER: 1, GRASS: 1, ELECTRIC: 1, ROCK: 1, GROUND: 1, POISON: 1, ICE: 1, BUG: 1, FIGHTING: 1, DRAGON: 1 },
+      BUG:      { GRASS: 2, PSYCHIC: 2, FIRE: 0.5, FIGHTING: 0.5, POISON: 0.5, GHOST: 0.5, WATER: 1, ELECTRIC: 1, ROCK: 1, GROUND: 1, ICE: 1, BUG: 1, DRAGON: 1, NORMAL: 1 },
+      FIGHTING: { NORMAL: 2, ROCK: 2, ICE: 2, PSYCHIC: 0.5, BUG: 0.5, POISON: 0.5, GHOST: 0, FIRE: 1, WATER: 1, GRASS: 1, ELECTRIC: 1, GROUND: 1, DRAGON: 1 },
+      NORMAL:   { ROCK: 0.5, GHOST: 0, FIRE: 1, WATER: 1, GRASS: 1, ELECTRIC: 1, GROUND: 1, POISON: 1, PSYCHIC: 1, ICE: 1, BUG: 1, FIGHTING: 1, DRAGON: 1, NORMAL: 1 }
+    };
+
+    var MAPS = {
+      pallet: {
+        name: 'PALLET TOWN',
+        banner: 'PALLET TOWN — Shades of your journey await!',
+        spawn: { x: 2, y: 2 },
+        wildPool: [16, 19, 25, 133, 1, 4, 7],
+        starterBalls: { '3,2': 'planta', '4,2': 'fogo', '5,2': 'agua' },
+        portals: { '15,5': { toMap: 'forest', x: 1, y: 5, msg: 'VIRIDIAN FOREST — Deep into the lush woods!' } },
+        grid: [
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,0,0,0,0,0,1,0,0,0,1,12,12,12,4,1],
+          [1,0,0,9,9,9,1,0,0,0,1,12,12,12,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,3,0,0,0,1],
+          [1,11,11,11,11,0,0,0,0,0,0,0,1,1,0,1],
+          [1,11,11,11,11,0,0,0,0,0,0,0,0,0,13,5],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ]
+      },
+      forest: {
+        name: 'VIRIDIAN FOREST',
+        banner: 'VIRIDIAN FOREST — Cut bushes & smash rocks with HMs!',
+        spawn: { x: 1, y: 5 },
+        wildPool: [10, 13, 16, 41, 74, 92, 133],
+        portals: {
+          '0,5':  { toMap: 'pallet', x: 14, y: 5, msg: 'PALLET TOWN — Shades of your journey await!' },
+          '15,3': { toMap: 'gym_rock', x: 1, y: 5, msg: 'PEWTER GYM — Rock-Solid Leader Brock awaits!' },
+          '15,7': { toMap: 'gym_water', x: 1, y: 5, msg: 'CERULEAN GYM — The Tomboyish Mermaid Misty awaits!' }
+        },
+        grid: [
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,2,2,2,0,0,0,2,2,2,0,0,6,0,0,1],
+          [1,2,2,2,0,3,0,2,2,2,0,10,10,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,14,11,0,0,0,5],
+          [1,0,1,1,0,2,2,2,0,1,0,0,0,2,2,1],
+          [5,0,0,0,0,2,2,2,0,0,0,0,0,2,2,1],
+          [1,0,1,1,0,2,2,2,0,1,0,0,0,2,2,1],
+          [1,0,0,0,0,0,0,0,0,1,15,11,0,0,0,5],
+          [1,2,2,0,0,1,1,0,0,0,0,10,0,0,0,1],
+          [1,2,2,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ]
+      },
+      gym_rock: {
+        name: 'PEWTER GYM',
+        banner: 'PEWTER GYM — Boulder Badge & TM39 Rock Tomb!',
+        spawn: { x: 1, y: 5 },
+        wildPool: [74, 95, 41],
+        portals: { '0,5': { toMap: 'forest', x: 14, y: 3, msg: 'VIRIDIAN FOREST — Deep into the lush woods!' } },
+        grid: [
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,10,10,0,0,1,1,1,1,0,0,10,10,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,6,0,0,0,0,0,0,0,0,0,0,0,1],
+          [5,0,0,0,0,0,0,0,0,0,0,0,0,7,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,10,10,0,0,1,1,1,1,0,0,10,10,0,1],
+          [1,0,0,3,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ]
+      },
+      gym_water: {
+        name: 'CERULEAN GYM',
+        banner: 'CERULEAN GYM — Cascade Badge & TM03 Water Pulse!',
+        spawn: { x: 1, y: 5 },
+        wildPool: [120, 41, 60],
+        portals: { '0,5': { toMap: 'forest', x: 14, y: 7, msg: 'VIRIDIAN FOREST — Deep into the lush woods!' } },
+        grid: [
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,11,11,0,0,1,1,1,1,0,0,11,11,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,6,0,0,0,0,0,0,0,0,0,0,0,1],
+          [5,0,0,0,0,0,0,0,0,0,0,0,0,8,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,11,11,0,0,1,1,1,1,0,0,11,11,0,1],
+          [1,0,0,3,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ]
+      }
+    };
+
+    function calcStatsForLevel(speciesKey, level) {
+      var sp = SPECIES[speciesKey];
+      var maxHp = Math.floor(((2 * sp.baseHp * level) / 100) + level + 10);
+      var atk   = Math.floor(((2 * sp.baseAtk * level) / 100) + 5);
+      var def   = Math.floor(((2 * sp.baseDef * level) / 100) + 5);
+      var spd   = Math.floor(((2 * sp.baseSpd * level) / 100) + 5);
+      return { maxHp: maxHp, atk: atk, def: def, spd: spd };
+    }
+
+    function createMonster(speciesKey, level) {
+      var sp = SPECIES[speciesKey] || SPECIES[DEX_TO_KEY[1]];
+      var stats = calcStatsForLevel(sp.key, level);
+      return {
+        speciesKey: sp.key,
+        name: sp.name,
+        type: sp.type,
+        level: level,
+        xp: 0,
+        nextXp: level * 25,
+        maxHp: stats.maxHp,
+        atk: stats.atk,
+        def: stats.def,
+        spd: stats.spd,
+        hp: stats.maxHp,
+        frontSprite: sp.frontSprite,
+        backSprite: sp.backSprite,
+        moves: sp.moves.map(function (m) { return Object.assign({}, m); }),
+        stages: { atk: 0, def: 0, spd: 0 },
+        seeded: false,
+        status: null,
+        sleepTurns: 0
+      };
+    }
+
+    function resetBattleModifiers(mon) {
+      mon.stages = { atk: 0, def: 0, spd: 0 };
+      mon.seeded = false;
+    }
+
+    function getStageMultiplier(stage) {
+      if (stage >= 0) return (2 + stage) / 2;
+      return 2 / (2 + Math.abs(stage));
+    }
+
+    function getEffectiveStat(mon, statName) {
+      var val = Math.floor(mon[statName] * getStageMultiplier(mon.stages[statName]));
+      if (statName === 'spd' && mon.status === 'PAR') val = Math.floor(val * 0.5);
+      if (statName === 'atk' && mon.status === 'BRN') val = Math.floor(val * 0.5);
+      return Math.max(1, val);
+    }
+
+    var team = [];
+    var bag = { pokeball: 15, potion: 8, fullHeal: 5 };
+    var ownedTms = ['HM01', 'HM06', 'TM13', 'TM24', 'TM35'];
+    var starterKeyChosen = null;
+    var currentMapKey = 'pallet';
+    var playerPos = { x: 2, y: 2 };
+    var playerFacing = 'down';
+    var badges = { boulder: false, cascade: false };
+    var inspectedStarterKey = null;
+
+    var ui = {
+      screen: 'map',
+      actionIndex: 0,
+      battleMenu: 'main',
+      teamModalOpen: false,
+      tmModalOpen: false,
+      ballModalOpen: false
+    };
+
+    var battle = {
+      enemyParty: [],
+      enemyIndex: 0,
+      enemy: null,
+      isTrainer: false,
+      trainerType: null,
+      busy: false
+    };
+
+    function getActiveMon() {
+      return team.length > 0 ? team[0] : null;
+    }
+
+    function saveGame() {
+      try {
+        var data = {
+          starterKeyChosen: starterKeyChosen,
+          currentMapKey: currentMapKey,
+          playerPos: playerPos,
+          badges: badges,
+          bag: bag,
+          ownedTms: ownedTms,
+          team: team.map(function (m) {
+            return {
+              speciesKey: m.speciesKey,
+              name: m.name,
+              type: m.type,
+              level: m.level,
+              xp: m.xp,
+              nextXp: m.nextXp,
+              maxHp: m.maxHp,
+              atk: m.atk,
+              def: m.def,
+              spd: m.spd,
+              hp: m.hp,
+              moves: m.moves,
+              status: m.status,
+              sleepTurns: m.sleepTurns
+            };
+          })
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        var raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        var data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.team) || data.team.length === 0) return false;
+
+        starterKeyChosen = data.starterKeyChosen || null;
+        currentMapKey = MAPS[data.currentMapKey] ? data.currentMapKey : 'pallet';
+        playerPos = data.playerPos || { x: 2, y: 2 };
+        badges = {
+          boulder: Boolean(data.badges && data.badges.boulder),
+          cascade: Boolean(data.badges && data.badges.cascade)
+        };
+        bag = {
+          pokeball: typeof (data.bag && data.bag.pokeball) === 'number' ? data.bag.pokeball : 15,
+          potion: typeof (data.bag && data.bag.potion) === 'number' ? data.bag.potion : 8,
+          fullHeal: typeof (data.bag && data.bag.fullHeal) === 'number' ? data.bag.fullHeal : 5
+        };
+        if (Array.isArray(data.ownedTms) && data.ownedTms.length > 0) {
+          ownedTms = data.ownedTms;
+        }
+        team = data.team.map(function (item) {
+          var sp = SPECIES[item.speciesKey] || SPECIES[DEX_TO_KEY[1]];
+          var mon = createMonster(sp.key, item.level || 5);
+          mon.name = item.name || sp.name;
+          mon.type = item.type || sp.type;
+          mon.xp = item.xp || 0;
+          mon.nextXp = item.nextXp || (mon.level * 25);
+          var st = calcStatsForLevel(sp.key, mon.level);
+          mon.maxHp = item.maxHp || st.maxHp;
+          mon.atk = item.atk || st.atk;
+          mon.def = item.def || st.def;
+          mon.spd = item.spd || st.spd;
+          mon.hp = typeof item.hp === 'number' ? Math.min(mon.maxHp, Math.max(0, item.hp)) : mon.maxHp;
+          if (Array.isArray(item.moves) && item.moves.length > 0) {
+            mon.moves = item.moves;
+          }
+          mon.status = item.status || null;
+          mon.sleepTurns = item.sleepTurns || 0;
+          return mon;
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function resetSaveData(btn) {
+      releaseFocus(btn);
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      team = [];
+      starterKeyChosen = null;
+      bag = { pokeball: 15, potion: 8, fullHeal: 5 };
+      ownedTms = ['HM01', 'HM06', 'TM13', 'TM24', 'TM35'];
+      badges = { boulder: false, cascade: false };
+      currentMapKey = 'pallet';
+      playerPos = { x: 2, y: 2 };
+      playerFacing = 'down';
+      ui.teamModalOpen = false;
+      ui.tmModalOpen = false;
+      ui.ballModalOpen = false;
+      document.getElementById('team-modal').style.display = 'none';
+      document.getElementById('tm-modal').style.display = 'none';
+      document.getElementById('ball-modal').style.display = 'none';
+      updateMapHeader();
+      drawMap();
+      document.getElementById('map-msg').textContent = 'PALLET TOWN — Escolha um Pokémon nas Pokébolas antes de seguir à direita!';
+      playBeep(440, 0.12);
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      populateDexSelect('');
+      var loaded = loadGame();
+      openMap();
+      if (loaded) {
+        document.getElementById('map-msg').textContent = 'Save carregado! ' + MAPS[currentMapKey].banner;
+      }
+    });
+
+    function populateDexSelect(filterText) {
+      var sel = document.getElementById('dex-species-select');
+      var q = (filterText || '').trim().toLowerCase().replace(/^#/, '');
+      var prevVal = sel.value;
+      sel.innerHTML = '';
+
+      for (var i = 0; i < KANTO_151.length; i++) {
+        var r = KANTO_151[i];
+        var dexStr = String(r[0]);
+        var padded = dexStr.padStart(3, '0');
+        var nameStr = r[1].toLowerCase();
+        var typeStr = r[2].toLowerCase();
+        if (q && dexStr.indexOf(q) === -1 && padded.indexOf(q) === -1 && nameStr.indexOf(q) === -1 && typeStr.indexOf(q) === -1) {
+          continue;
+        }
+        var opt = document.createElement('option');
+        opt.value = DEX_TO_KEY[r[0]];
+        opt.textContent = '#' + padded + ' ' + r[1] + ' [' + r[2] + ']';
+        sel.appendChild(opt);
+      }
+
+      if (sel.options.length === 0) {
+        var noneOpt = document.createElement('option');
+        noneOpt.value = DEX_TO_KEY[1];
+        noneOpt.textContent = '#001 BULBASAUR [GRASS]';
+        sel.appendChild(noneOpt);
+      }
+      if (prevVal) {
+        for (var o = 0; o < sel.options.length; o++) {
+          if (sel.options[o].value === prevVal) {
+            sel.selectedIndex = o;
+            break;
+          }
+        }
+      }
+      updateDexPreview();
+    }
+
+    function filterDexSelect() {
+      var val = document.getElementById('dex-search-input').value;
+      populateDexSelect(val);
+    }
+
+    function updateDexPreview() {
+      var sel = document.getElementById('dex-species-select');
+      var lvl = parseInt(document.getElementById('dex-level-select').value, 10) || 30;
+      var sp = SPECIES[sel.value] || SPECIES[DEX_TO_KEY[1]];
+      var st = calcStatsForLevel(sp.key, lvl);
+      applySpriteWithFallback(document.getElementById('dex-preview-img'), sp.frontSprite, sp, false);
+      document.getElementById('dex-preview-meta').innerHTML =
+        '<div><strong>#' + String(sp.dex).padStart(3, '0') + ' ' + sp.name + '</strong> Lv.' + lvl + ' [' + sp.type + ']</div>' +
+        '<div>HP ' + st.maxHp + ' | ATK ' + st.atk + ' | DEF ' + st.def + ' | VEL ' + st.spd + '</div>';
+    }
+
+    function spawnSelectedDexMon(makeLeader) {
+      var sel = document.getElementById('dex-species-select');
+      var lvl = parseInt(document.getElementById('dex-level-select').value, 10) || 30;
+      var sp = SPECIES[sel.value] || SPECIES[DEX_TO_KEY[1]];
+      var mon = createMonster(sp.key, lvl);
+
+      if (makeLeader || team.length === 0) {
+        if (team.length >= 6 && !makeLeader) {
+          team[0] = mon;
+        } else {
+          team.unshift(mon);
+          if (team.length > 6) team.pop();
+        }
+      } else {
+        if (team.length >= 6) {
+          team[team.length - 1] = mon;
+        } else {
+          team.push(mon);
+        }
+      }
+
+      if (!starterKeyChosen) starterKeyChosen = sp.key;
+      saveGame();
+      updateMapHeader();
+      drawMap();
+      renderTeamModal();
+      document.getElementById('map-msg').textContent =
+        sp.name + ' Lv.' + lvl + (makeLeader ? ' definido como LÍDER!' : ' adicionado à equipe!');
+      playBeep(720, 0.15);
+    }
+
+    function playBeep(freq, duration) {
+      if (!duration) duration = 0.1;
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function wait(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    function setLog(txt) {
+      document.getElementById('log').textContent = txt;
+    }
+
+    function updateCursorVisuals() {
+      var btns = document.querySelectorAll('#action-panel button');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].classList.toggle('selected', j === ui.actionIndex);
+      }
+    }
+
+    function getAdjacentStarterBall() {
+      var mapObj = MAPS[currentMapKey];
+      if (!mapObj.starterBalls) return null;
+      var dirs = [
+        { dx: 0, dy: 0 },
+        { dx: 0, dy: -1 },
+        { dx: 0, dy: 1 },
+        { dx: -1, dy: 0 },
+        { dx: 1, dy: 0 }
+      ];
+      for (var i = 0; i < dirs.length; i++) {
+        var tx = playerPos.x + dirs[i].dx;
+        var ty = playerPos.y + dirs[i].dy;
+        var key = tx + ',' + ty;
+        if (mapObj.starterBalls[key]) {
+          return { key: key, speciesKey: mapObj.starterBalls[key] };
+        }
+      }
+      return null;
+    }
+
+    function getAdjacentBlockerNpc() {
+      var mapObj = MAPS[currentMapKey];
+      var dirs = [
+        { dx: 0, dy: -1 },
+        { dx: 0, dy: 1 },
+        { dx: -1, dy: 0 },
+        { dx: 1, dy: 0 }
+      ];
+      for (var i = 0; i < dirs.length; i++) {
+        var tx = playerPos.x + dirs[i].dx;
+        var ty = playerPos.y + dirs[i].dy;
+        if (mapObj.grid[ty] && mapObj.grid[ty][tx] === 13) {
+          return { x: tx, y: ty };
+        }
+      }
+      return null;
+    }
+
+    function tryUseFieldHmOnAdjacentObstacle() {
+      var lead = getActiveMon();
+      if (!lead) return false;
+      var mapObj = MAPS[currentMapKey];
+      var dirs = [
+        { dx: 0, dy: -1 },
+        { dx: 0, dy: 1 },
+        { dx: -1, dy: 0 },
+        { dx: 1, dy: 0 }
+      ];
+      for (var i = 0; i < dirs.length; i++) {
+        var tx = playerPos.x + dirs[i].dx;
+        var ty = playerPos.y + dirs[i].dy;
+        var t = mapObj.grid[ty] ? mapObj.grid[ty][tx] : null;
+        if (t === 14 && hasMove(lead, 'Cut')) {
+          mapObj.grid[ty][tx] = 0;
+          saveGame();
+          drawMap();
+          document.getElementById('map-msg').textContent = lead.name + ' usou HM01 CUT e cortou o arbusto!';
+          playBeep(660, 0.16);
+          return true;
+        }
+        if (t === 15 && hasMove(lead, 'Rock Smash')) {
+          mapObj.grid[ty][tx] = 0;
+          saveGame();
+          drawMap();
+          document.getElementById('map-msg').textContent = lead.name + ' usou HM06 ROCK SMASH e quebrou a pedra!';
+          playBeep(520, 0.16);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function hasMove(mon, moveName) {
+      if (!mon || !Array.isArray(mon.moves)) return false;
+      for (var i = 0; i < mon.moves.length; i++) {
+        if (mon.moves[i].name.toLowerCase() === moveName.toLowerCase()) return true;
+      }
+      return false;
+    }
+
+    function teachTmToMon(mon, tmCode) {
+      var tm = TM_HM_CATALOG[tmCode];
+      if (!tm || !mon) return false;
+      var newMove = Object.assign({}, tm.move);
+      for (var i = 0; i < mon.moves.length; i++) {
+        if (mon.moves[i].name === newMove.name) return true;
+      }
+      if (mon.moves.length < 4) {
+        mon.moves.push(newMove);
+      } else {
+        mon.moves[0] = newMove;
+      }
+      if (!tm.isHm) {
+        var idx = ownedTms.indexOf(tmCode);
+        if (idx !== -1) ownedTms.splice(idx, 1);
+      }
+      saveGame();
+      return true;
+    }
+
+    function handleBlockerNpcInteraction() {
+      if (team.length === 0) {
+        document.getElementById('map-msg').textContent =
+          'PROF. OAK: Não vá à rota sem Pokémon! Escolha um nas 3 Pokébolas.';
+        playBeep(180, 0.12);
+      } else {
+        document.getElementById('map-msg').textContent =
+          'PROF. OAK: Ótima escolha com ' + getActiveMon().name + '! Use TMs/HMs [M] e siga à direita.';
+        playBeep(620, 0.12);
+      }
+    }
+
+    function openBallModal(speciesKey) {
+      releaseFocus();
+      var sp = SPECIES[speciesKey];
+      if (!sp) return;
+      inspectedStarterKey = speciesKey;
+      ui.ballModalOpen = true;
+      document.getElementById('ball-modal-title').textContent = 'POKÉBOLA #' + String(sp.dex).padStart(3, '0') + ' — ' + sp.name;
+      applySpriteWithFallback(document.getElementById('ball-inspect-img'), sp.frontSprite, sp, false);
+      document.getElementById('ball-inspect-info').innerHTML =
+        '<div><strong>NOME:</strong> #' + sp.dex + ' ' + sp.name + ' [' + sp.type + ']</div>' +
+        '<div><strong>BASE:</strong> HP ' + sp.baseHp + ' | ATK ' + sp.baseAtk + ' | DEF ' + sp.baseDef + ' | VEL ' + sp.baseSpd + '</div>' +
+        '<div style="margin-top:4px; font-size:11px;">Deseja escolher este Pokémon para iniciar?</div>';
+      document.getElementById('ball-modal').style.display = 'flex';
+      playBeep(560, 0.1);
+    }
+
+    function closeBallModal(btn) {
+      releaseFocus(btn);
+      ui.ballModalOpen = false;
+      inspectedStarterKey = null;
+      document.getElementById('ball-modal').style.display = 'none';
+      playBeep(360, 0.06);
+    }
+
+    function confirmStarterFromBall(btn) {
+      releaseFocus(btn);
+      if (!inspectedStarterKey) return;
+      var key = inspectedStarterKey;
+      closeBallModal();
+      starterKeyChosen = key;
+      team = [createMonster(key, 5)];
+      bag = { pokeball: 15, potion: 8, fullHeal: 5 };
+      saveGame();
+      updateMapHeader();
+      drawMap();
+      document.getElementById('map-msg').textContent =
+        SPECIES[key].name + ' entrou na equipe! A passagem à direita está liberada.';
+      playBeep(680, 0.2);
+    }
+
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'select') {
+        if (e.key.toLowerCase() === 'escape') {
+          e.preventDefault();
+          toggleTeamModal();
+        }
+        return;
+      }
+
+      var k = e.key.toLowerCase();
+
+      if (ui.ballModalOpen) {
+        if (k === 'escape' || k === 'backspace') {
+          e.preventDefault();
+          closeBallModal();
+        } else if (k === 'enter' || k === ' ' || k === 'z') {
+          e.preventDefault();
+          confirmStarterFromBall();
+        }
+        return;
+      }
+
+      if (ui.screen === 'map') {
+        if (k === 'e') { e.preventDefault(); toggleTeamModal(); return; }
+        if (k === 'm') { e.preventDefault(); toggleTmModal(); return; }
+        if (ui.teamModalOpen) {
+          if (k === 'escape' || k === 'backspace') { e.preventDefault(); toggleTeamModal(); }
+          return;
+        }
+        if (ui.tmModalOpen) {
+          if (k === 'escape' || k === 'backspace') { e.preventDefault(); toggleTmModal(); }
+          return;
+        }
+        if (k === 'arrowup' || k === 'w') { e.preventDefault(); movePlayer(0, -1); }
+        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); movePlayer(0, 1); }
+        else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); movePlayer(-1, 0); }
+        else if (k === 'arrowright' || k === 'd') { e.preventDefault(); movePlayer(1, 0); }
+        else if (k === 'c') { e.preventDefault(); healParty(); }
+        else if (k === 'enter' || k === ' ' || k === 'z') {
+          if (tryUseFieldHmOnAdjacentObstacle()) {
+            e.preventDefault();
+            return;
+          }
+          var ball = getAdjacentStarterBall();
+          if (ball) {
+            e.preventDefault();
+            openBallModal(ball.speciesKey);
+            return;
+          }
+          var npc = getAdjacentBlockerNpc();
+          if (npc) {
+            e.preventDefault();
+            handleBlockerNpcInteraction();
+          }
+        }
+      } else if (ui.screen === 'battle') {
+        if (battle.busy) return;
+        var btns = document.querySelectorAll('#action-panel button');
+        var total = btns.length;
+        if (k === 'escape' || k === 'backspace') {
+          if (ui.battleMenu !== 'main') {
+            renderBattleMenu('main');
+            playBeep(400, 0.06);
+          } else {
+            fleeBattle();
+          }
+          return;
+        }
+        if (k === 'arrowright' || k === 'd') {
+          if (ui.actionIndex + 1 < total) ui.actionIndex++;
+          updateCursorVisuals();
+          playBeep(520, 0.05);
+        } else if (k === 'arrowleft' || k === 'a') {
+          if (ui.actionIndex - 1 >= 0) ui.actionIndex--;
+          updateCursorVisuals();
+          playBeep(520, 0.05);
+        } else if (k === 'arrowdown' || k === 's') {
+          if (ui.actionIndex + 2 < total) ui.actionIndex += 2;
+          updateCursorVisuals();
+          playBeep(520, 0.05);
+        } else if (k === 'arrowup' || k === 'w') {
+          if (ui.actionIndex - 2 >= 0) ui.actionIndex -= 2;
+          updateCursorVisuals();
+          playBeep(520, 0.05);
+        } else if (k === 'enter' || k === ' ' || k === 'z') {
+          e.preventDefault();
+          if (btns[ui.actionIndex] && !btns[ui.actionIndex].disabled) {
+            btns[ui.actionIndex].click();
+          }
+        }
+      }
+    });
+
+    document.getElementById('map-canvas').addEventListener('click', function (e) {
+      releaseFocus();
+      if (ui.screen !== 'map' || ui.teamModalOpen || ui.tmModalOpen || ui.ballModalOpen) return;
+      var rect = e.target.getBoundingClientRect();
+      var cx = Math.floor((e.clientX - rect.left) / 32);
+      var cy = Math.floor((e.clientY - rect.top) / 32);
+      var mapObj = MAPS[currentMapKey];
+      var ballKey = cx + ',' + cy;
+      if (mapObj.starterBalls && mapObj.starterBalls[ballKey]) {
+        openBallModal(mapObj.starterBalls[ballKey]);
+        return;
+      }
+      if (mapObj.grid[cy] && mapObj.grid[cy][cx] === 13) {
+        handleBlockerNpcInteraction();
+        return;
+      }
+      var dx = cx - playerPos.x;
+      var dy = cy - playerPos.y;
+      if (Math.abs(dx) + Math.abs(dy) === 1) {
+        movePlayer(dx, dy);
+      }
+    });
+
+    function openMap() {
+      releaseFocus();
+      ui.screen = 'map';
+      document.getElementById('battle-screen').style.display = 'none';
+      document.getElementById('map-screen').style.display = 'flex';
+      updateMapHeader();
+      drawMap();
+    }
+
+    function updateMapHeader() {
+      var lead = getActiveMon();
+      var badgeCount = (badges.boulder ? 1 : 0) + (badges.cascade ? 1 : 0);
+      document.getElementById('map-area-info').textContent = MAPS[currentMapKey].name;
+      if (!lead) {
+        document.getElementById('map-partner-info').textContent = 'SEM POKÉMON';
+      } else {
+        var st = lead.status ? ' [' + lead.status + ']' : '';
+        document.getElementById('map-partner-info').textContent = lead.name + ' Lv.' + lead.level + st;
+      }
+      document.getElementById('map-badges-info').textContent = 'INSÍGNIAS: ' + badgeCount + '/2';
+    }
+
+    function healParty(btn) {
+      releaseFocus(btn);
+      if (team.length === 0) {
+        document.getElementById('map-msg').textContent = 'Escolha primeiro um Pokémon nas Pokébolas!';
+        return;
+      }
+      for (var i = 0; i < team.length; i++) {
+        team[i].hp = team[i].maxHp;
+        team[i].status = null;
+        team[i].sleepTurns = 0;
+      }
+      bag.pokeball = Math.max(bag.pokeball, 15);
+      bag.potion = Math.max(bag.potion, 8);
+      bag.fullHeal = Math.max(bag.fullHeal, 5);
+      saveGame();
+      updateMapHeader();
+      var lead = getActiveMon();
+      document.getElementById('map-msg').textContent =
+        'Equipe curada! ' + lead.name + ' HP ' + lead.hp + '/' + lead.maxHp;
+      playBeep(700, 0.18);
+    }
+
+    function toggleTeamModal(btn) {
+      releaseFocus(btn);
+      ui.teamModalOpen = !ui.teamModalOpen;
+      if (ui.teamModalOpen) ui.tmModalOpen = false;
+      document.getElementById('tm-modal').style.display = 'none';
+      var modal = document.getElementById('team-modal');
+      modal.style.display = ui.teamModalOpen ? 'flex' : 'none';
+      if (ui.teamModalOpen) {
+        renderTeamModal();
+        updateDexPreview();
+      }
+    }
+
+    function toggleTmModal(btn) {
+      releaseFocus(btn);
+      ui.tmModalOpen = !ui.tmModalOpen;
+      if (ui.tmModalOpen) ui.teamModalOpen = false;
+      document.getElementById('team-modal').style.display = 'none';
+      var modal = document.getElementById('tm-modal');
+      modal.style.display = ui.tmModalOpen ? 'flex' : 'none';
+      if (ui.tmModalOpen) renderTmModal();
+    }
+
+    function renderTmModal() {
+      var list = document.getElementById('tm-list');
+      list.innerHTML = '';
+      var lead = getActiveMon();
+      document.getElementById('tm-modal-title').textContent =
+        'BOLSA DE TMs & HMs — ALVO: ' + (lead ? lead.name : 'NENHUM');
+
+      if (!ownedTms || ownedTms.length === 0) {
+        list.textContent = 'Nenhuma TM/HM na bolsa.';
+        return;
+      }
+
+      for (var i = 0; i < ownedTms.length; i++) {
+        (function (code) {
+          var tm = TM_HM_CATALOG[code];
+          if (!tm) return;
+          var row = document.createElement('div');
+          row.className = 'list-row';
+          var kindTag = tm.isHm ? '[HM INFINITA]' : '[TM USO ÚNICO]';
+          row.innerHTML =
+            '<div><strong>' + tm.code + ' ' + tm.name + '</strong> ' + kindTag +
+            '<div style="font-size:10px; opacity:0.85;">[' + tm.move.type + '] PWR:' + tm.move.power + ' ACC:' + tm.move.acc + '%</div></div>' +
+            '<button>ENSINAR</button>';
+          row.onclick = function () {
+            if (!lead) {
+              document.getElementById('tm-hint').textContent = 'Pegue um Pokémon inicial primeiro!';
+              return;
+            }
+            teachTmToMon(lead, code);
+            document.getElementById('tm-hint').textContent =
+              lead.name + ' aprendeu ' + tm.name + ' (' + tm.code + ')!';
+            playBeep(660, 0.14);
+            renderTmModal();
+          };
+          list.appendChild(row);
+        })(ownedTms[i]);
+      }
+    }
+
+    function renderTeamModal() {
+      var list = document.getElementById('team-list');
+      list.innerHTML = '';
+      if (team.length === 0) {
+        list.textContent = 'Equipe vazia — use o seletor Pokédex abaixo ou pegue um inicial.';
+        return;
+      }
+      for (var i = 0; i < team.length; i++) {
+        (function (index) {
+          var m = team[index];
+          var sp = SPECIES[m.speciesKey] || {};
+          var div = document.createElement('div');
+          div.className = 'list-row';
+          var tag = index === 0 ? '[LÍDER] ' : '';
+          var dexStr = sp.dex ? '#' + String(sp.dex).padStart(3, '0') + ' ' : '';
+          div.textContent = tag + dexStr + m.name + ' Lv.' + m.level + ' [' + m.type + '] - HP: ' + m.hp + '/' + m.maxHp;
+          div.onclick = function () {
+            if (index > 0 && m.hp > 0) {
+              var temp = team[0];
+              team[0] = team[index];
+              team[index] = temp;
+              saveGame();
+              updateMapHeader();
+              renderTeamModal();
+              playBeep(580, 0.1);
+            }
+          };
+          list.appendChild(div);
+        })(i);
+      }
+    }
+
+    function drawFireRedGrass(ctx, px, py, x, y) {
+      ctx.fillStyle = '#a8e4bc';
+      ctx.fillRect(px, py, 32, 32);
+      ctx.fillStyle = '#88d0a4';
+      var offset = ((x + y) % 2) * 8;
+      ctx.fillRect(px + 4 + offset, py + 6, 4, 4);
+      ctx.fillRect(px + 18 - (offset % 6), py + 20, 4, 4);
+      ctx.fillStyle = '#c4f2d2';
+      ctx.fillRect(px + 12, py + 12, 2, 2);
+    }
+
+    function drawFireRedTree(ctx, px, py, x, y) {
+      drawFireRedGrass(ctx, px, py, x, y);
+      ctx.fillStyle = '#6b4423';
+      ctx.fillRect(px + 12, py + 22, 8, 8);
+      ctx.fillStyle = '#1b4332';
+      ctx.fillRect(px + 4, py + 4, 24, 18);
+      ctx.fillStyle = '#2d6a4f';
+      ctx.fillRect(px + 6, py + 2, 20, 14);
+      ctx.fillStyle = '#52b788';
+      ctx.fillRect(px + 8, py + 4, 10, 6);
+    }
+
+    function drawFireRedFence(ctx, px, py, x, y) {
+      drawFireRedGrass(ctx, px, py, x, y);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(px + 2, py + 11, 28, 4);
+      ctx.fillRect(px + 2, py + 20, 28, 4);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(px + 5, py + 7, 5, 21);
+      ctx.fillRect(px + 22, py + 7, 5, 21);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px + 5, py + 7, 5, 21);
+      ctx.strokeRect(px + 22, py + 7, 5, 21);
+    }
+
+    function drawFireRedFlowers(ctx, px, py, x, y) {
+      drawFireRedGrass(ctx, px, py, x, y);
+      var spots = [{ fx: 6, fy: 8 }, { fx: 19, fy: 10 }, { fx: 11, fy: 20 }];
+      for (var i = 0; i < spots.length; i++) {
+        var fx = px + spots[i].fx;
+        var fy = py + spots[i].fy;
+        ctx.fillStyle = '#2d6a4f';
+        ctx.fillRect(fx, fy + 4, 8, 4);
+        ctx.fillStyle = '#e63946';
+        ctx.fillRect(fx + 1, fy, 6, 5);
+        ctx.fillStyle = '#ffccd5';
+        ctx.fillRect(fx + 2, fy + 1, 2, 2);
+      }
+    }
+
+    function drawFireRedHouse(ctx, px, py) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(px, py, 32, 32);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(px + 2, py + 2, 28, 28);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px + 2, py + 2, 28, 28);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(px + 6, py + 8, 20, 4);
+      ctx.fillRect(px + 6, py + 16, 20, 4);
+    }
+
+    function drawCutBush(ctx, px, py, x, y) {
+      drawFireRedGrass(ctx, px, py, x, y);
+      ctx.fillStyle = '#1b4332';
+      ctx.fillRect(px + 5, py + 7, 22, 18);
+      ctx.fillStyle = '#40916c';
+      ctx.fillRect(px + 7, py + 5, 18, 14);
+      ctx.fillStyle = '#74c69d';
+      ctx.fillRect(px + 9, py + 7, 8, 5);
+    }
+
+    function drawSmashRock(ctx, px, py, x, y) {
+      drawFireRedGrass(ctx, px, py, x, y);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(px + 5, py + 7, 22, 18);
+      ctx.fillStyle = '#78716c';
+      ctx.fillRect(px + 7, py + 5, 18, 15);
+      ctx.fillStyle = '#a8a29e';
+      ctx.fillRect(px + 9, py + 7, 8, 5);
+    }
+
+    function drawOverworldCharacter(ctx, px, py, opts) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+      ctx.fillRect(px + 8, py + 27, 16, 4);
+
+      // Cabelo / Chapéu / Boné estilo FireRed
+      ctx.fillStyle = opts.hatColor;
+      ctx.fillRect(px + 9, py + 3, 14, 5);
+      if (opts.facing === 'right') ctx.fillRect(px + 13, py + 5, 11, 2);
+      else if (opts.facing === 'left') ctx.fillRect(px + 8, py + 5, 11, 2);
+      else ctx.fillRect(px + 9, py + 5, 14, 2);
+
+      // Rosto
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(px + 10, py + 8, 12, 6);
+      if (opts.facing !== 'up') {
+        ctx.fillStyle = '#1e293b';
+        if (opts.facing === 'left') {
+          ctx.fillRect(px + 11, py + 10, 2, 2);
+        } else if (opts.facing === 'right') {
+          ctx.fillRect(px + 19, py + 10, 2, 2);
+        } else {
+          ctx.fillRect(px + 12, py + 10, 2, 2);
+          ctx.fillRect(px + 18, py + 10, 2, 2);
+        }
+      }
+
+      // Jaqueta / Jaleco
+      ctx.fillStyle = opts.shirtColor;
+      ctx.fillRect(px + 8, py + 14, 16, 8);
+      ctx.fillRect(px + 6, py + 15, 2, 6);
+      ctx.fillRect(px + 24, py + 15, 2, 6);
+
+      // Calças / Botas
+      ctx.fillStyle = opts.pantsColor;
+      ctx.fillRect(px + 9, py + 22, 6, 6);
+      ctx.fillRect(px + 17, py + 22, 6, 6);
+    }
+
+    function drawMap() {
+      var mapObj = MAPS[currentMapKey];
+      var grid = mapObj.grid;
+      var canvas = document.getElementById('map-canvas');
+      var ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      var t = 32;
+
+      for (var y = 0; y < grid.length; y++) {
+        for (var x = 0; x < grid[y].length; x++) {
+          var tile = grid[y][x];
+          var px = x * t;
+          var py = y * t;
+
+          drawFireRedGrass(ctx, px, py, x, y);
+
+          if (tile === 1) {
+            drawFireRedTree(ctx, px, py, x, y);
+          } else if (tile === 10) {
+            drawFireRedFence(ctx, px, py, x, y);
+          } else if (tile === 11) {
+            drawFireRedFlowers(ctx, px, py, x, y);
+          } else if (tile === 12) {
+            drawFireRedHouse(ctx, px, py);
+          } else if (tile === 13) {
+            drawOverworldCharacter(ctx, px, py, {
+              facing: 'down',
+              hatColor: '#cbd5e1',
+              shirtColor: team.length > 0 ? '#10b981' : '#f8fafc',
+              pantsColor: '#475569'
+            });
+          } else if (tile === 14) {
+            drawCutBush(ctx, px, py, x, y);
+          } else if (tile === 15) {
+            drawSmashRock(ctx, px, py, x, y);
+          } else if (tile === 2) {
+            ctx.fillStyle = '#52b788';
+            ctx.fillRect(px + 2, py + 4, 28, 24);
+            ctx.fillStyle = '#1b4332';
+            ctx.fillRect(px + 5, py + 9, 4, 17);
+            ctx.fillRect(px + 14, py + 6, 4, 20);
+            ctx.fillRect(px + 23, py + 9, 4, 17);
+            ctx.fillStyle = '#95d5b2';
+            ctx.fillRect(px + 6, py + 10, 2, 6);
+            ctx.fillRect(px + 15, py + 7, 2, 6);
+            ctx.fillRect(px + 24, py + 10, 2, 6);
+          } else if (tile === 3) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(px + 4, py + 4, 24, 24);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(px + 4, py + 4, 24, 24);
+            ctx.fillStyle = '#e63946';
+            ctx.fillRect(px + 14, py + 9, 4, 14);
+            ctx.fillRect(px + 9, py + 14, 14, 4);
+          } else if (tile === 4 || tile === 6 || tile === 7 || tile === 8) {
+            var npcCfg = tile === 4
+              ? { hatColor: '#7c3aed', shirtColor: '#3b82f6', pantsColor: '#1e293b', label: 'R' }
+              : tile === 6
+              ? { hatColor: '#15803d', shirtColor: '#eab308', pantsColor: '#334155', label: 'T' }
+              : tile === 7
+              ? { hatColor: '#78716c', shirtColor: '#a8a29e', pantsColor: '#44403c', label: 'G1' }
+              : { hatColor: '#ea580c', shirtColor: '#0284c7', pantsColor: '#1e3a8a', label: 'G2' };
+            drawOverworldCharacter(ctx, px, py, {
+              facing: 'down',
+              hatColor: npcCfg.hatColor,
+              shirtColor: npcCfg.shirtColor,
+              pantsColor: npcCfg.pantsColor
+            });
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(px + 2, py + 1, 14, 10);
+            ctx.strokeStyle = '#243447';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 2, py + 1, 14, 10);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 8px Courier New';
+            ctx.fillText(npcCfg.label, px + 4, py + 9);
+          } else if (tile === 5) {
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillRect(px + 4, py + 4, 24, 24);
+            ctx.strokeStyle = '#1e3a8a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(px + 4, py + 4, 24, 24);
+          } else if (tile === 9) {
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(px + 16, py + 16, 10, Math.PI, 0);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(px + 16, py + 16, 10, 0, Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px + 16, py + 16, 10, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(px + 6, py + 16);
+            ctx.lineTo(px + 26, py + 16);
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(px + 16, py + 16, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+      }
+
+      drawOverworldCharacter(ctx, playerPos.x * t, playerPos.y * t, {
+        facing: playerFacing,
+        hatColor: '#dc2626',
+        shirtColor: '#f8fafc',
+        pantsColor: '#2563eb'
+      });
+    }
+
+    function createByDex(dexNum, level) {
+      return createMonster(DEX_TO_KEY[dexNum] || DEX_TO_KEY[1], level);
+    }
+
+    function buildTrainerParty(trainerType, baseLvl) {
+      if (trainerType === 'rival') {
+        var counterDex = { planta: 4, fogo: 7, agua: 1 };
+        var starterDex = counterDex[starterKeyChosen || 'planta'] || 4;
+        return [createByDex(16, Math.max(4, baseLvl - 1)), createByDex(starterDex, Math.max(5, baseLvl))];
+      }
+      if (trainerType === 'trainer') {
+        return [createByDex(41, Math.max(5, baseLvl)), createByDex(133, Math.max(5, baseLvl))];
+      }
+      if (trainerType === 'gym_rock') {
+        return [createByDex(74, Math.max(6, baseLvl)), createByDex(95, Math.max(7, baseLvl + 1))];
+      }
+      if (trainerType === 'gym_water') {
+        return [createByDex(120, Math.max(7, baseLvl)), createByDex(8, Math.max(8, baseLvl + 1)), createByDex(121, Math.max(8, baseLvl + 1))];
+      }
+      return [createByDex(16, 5)];
+    }
+
+    function isBlockedTile(tile) {
+      return tile === undefined || tile === 1 || tile === 9 || tile === 10 || tile === 11 || tile === 12 || tile === 14 || tile === 15;
+    }
+
+    function movePlayer(dx, dy) {
+      releaseFocus();
+      if (dy < 0) playerFacing = 'up';
+      else if (dy > 0) playerFacing = 'down';
+      else if (dx < 0) playerFacing = 'left';
+      else if (dx > 0) playerFacing = 'right';
+
+      var mapObj = MAPS[currentMapKey];
+      var nx = playerPos.x + dx;
+      var ny = playerPos.y + dy;
+      var tile = mapObj.grid[ny] ? mapObj.grid[ny][nx] : undefined;
+
+      if (tile === 9 && mapObj.starterBalls && mapObj.starterBalls[nx + ',' + ny]) {
+        drawMap();
+        openBallModal(mapObj.starterBalls[nx + ',' + ny]);
+        return;
+      }
+
+      if (tile === 14) {
+        drawMap();
+        document.getElementById('map-msg').textContent = 'Arbusto no caminho! Ensine HM01 Cut [M] e aperte ENTER/Z perto dele.';
+        playBeep(180, 0.08);
+        return;
+      }
+
+      if (tile === 15) {
+        drawMap();
+        document.getElementById('map-msg').textContent = 'Pedra rachada! Ensine HM06 Rock Smash [M] e aperte ENTER/Z perto dela.';
+        playBeep(180, 0.08);
+        return;
+      }
+
+      if (tile === 13) {
+        if (team.length === 0) {
+          drawMap();
+          handleBlockerNpcInteraction();
+          return;
+        }
+        document.getElementById('map-msg').textContent =
+          'PROF. OAK: Boa sorte na VIRIDIAN FOREST e nos dois Ginásios!';
+      }
+
+      if (isBlockedTile(tile)) {
+        drawMap();
+        playBeep(150, 0.05);
+        return;
+      }
+
+      var portalKey = nx + ',' + ny;
+      if (tile === 5 && mapObj.portals && mapObj.portals[portalKey]) {
+        var dest = mapObj.portals[portalKey];
+        currentMapKey = dest.toMap;
+        playerPos = { x: dest.x, y: dest.y };
+        saveGame();
+        updateMapHeader();
+        drawMap();
+        document.getElementById('map-msg').textContent = dest.msg;
+        playBeep(520, 0.12);
+        return;
+      }
+
+      if (tile === 4 || tile === 6 || tile === 7 || tile === 8) {
+        if (team.length === 0) {
+          drawMap();
+          document.getElementById('map-msg').textContent = 'Pegue seu Pokémon inicial nas Pokébolas antes de batalhar!';
+          playBeep(180, 0.1);
+          return;
+        }
+        var tType = tile === 4 ? 'rival' : (tile === 6 ? 'trainer' : (tile === 7 ? 'gym_rock' : 'gym_water'));
+        var party = buildTrainerParty(tType, getActiveMon().level);
+        startBattle(party, true, tType);
+        return;
+      }
+
+      playerPos.x = nx;
+      playerPos.y = ny;
+      saveGame();
+      drawMap();
+
+      if (tile === 3) {
+        healParty();
+        return;
+      }
+
+      if (tile === 2 && team.length > 0 && Math.random() < (1 / 3)) {
+        var pool = mapObj.wildPool;
+        var chosenDex = pool[Math.floor(Math.random() * pool.length)];
+        var wildLvl = Math.max(3, getActiveMon().level - 1 + Math.floor(Math.random() * 2));
+        startBattle([createByDex(chosenDex, wildLvl)], false, null);
+      }
+    }
+
+    function setEnemyFromParty(index) {
+      battle.enemyIndex = index;
+      battle.enemy = battle.enemyParty[index];
+      resetBattleModifiers(battle.enemy);
+      var em = battle.enemy;
+      var sp = SPECIES[em.speciesKey] || {};
+      document.getElementById('enemy-name').textContent = em.name + ' Lv.' + em.level;
+      document.getElementById('enemy-type').textContent = em.type;
+      applySpriteWithFallback(document.getElementById('enemy-sprite'), em.frontSprite, sp, false);
+      document.getElementById('enemy-sprite').classList.remove('capture-anim');
+    }
+
+    function startBattle(enemyParty, isTrainer, trainerType) {
+      var lead = getActiveMon();
+      resetBattleModifiers(lead);
+      battle.enemyParty = enemyParty;
+      battle.isTrainer = isTrainer;
+      battle.trainerType = trainerType || null;
+      battle.busy = false;
+      ui.screen = 'battle';
+      loadPlayerMonToArena(lead);
+      setEnemyFromParty(0);
+      updateBattleUI();
+      renderBattleMenu('main');
+      document.getElementById('map-screen').style.display = 'none';
+      document.getElementById('battle-screen').style.display = 'flex';
+
+      var intro = 'Um ' + battle.enemy.name + ' selvagem apareceu!';
+      if (isTrainer) {
+        if (trainerType === 'gym_rock') intro = 'LÍDER BROCK desafiou você (' + enemyParty.length + ' Pokémon)!';
+        else if (trainerType === 'gym_water') intro = 'LÍDER MISTY desafiou você (' + enemyParty.length + ' Pokémon)!';
+        else if (trainerType === 'rival') intro = 'RIVAL desafiou você (' + enemyParty.length + ' Pokémon)!';
+        else intro = 'TREINADOR desafiou você (' + enemyParty.length + ' Pokémon)!';
+      }
+      setLog(intro + ' Vai, ' + lead.name + '!');
+      playBeep(540, 0.16);
+    }
+
+    function loadPlayerMonToArena(mon) {
+      var sp = SPECIES[mon.speciesKey] || {};
+      document.getElementById('player-name').textContent = mon.name + ' Lv.' + mon.level;
+      document.getElementById('player-type').textContent = mon.type;
+      applySpriteWithFallback(document.getElementById('player-sprite'), mon.backSprite, sp, true);
+    }
+
+    function renderBattleMenu(menuType) {
+      ui.battleMenu = menuType;
+      ui.actionIndex = 0;
+      var panel = document.getElementById('action-panel');
+      panel.innerHTML = '';
+      var lead = getActiveMon();
+      if (menuType === 'main') {
+        var options = [
+          { label: 'LUTAR', sub: 'Golpes', fn: function () { renderBattleMenu('fight'); } },
+          { label: 'MOCHILA', sub: 'Itens / TMs', fn: function () { renderBattleMenu('bag'); } },
+          { label: 'EQUIPE', sub: team.length + '/6 Ativos', fn: function () { renderBattleMenu('team'); } },
+          { label: 'FUGIR', sub: 'Sair', fn: fleeBattle }
+        ];
+        for (var i = 0; i < options.length; i++) {
+          (function (opt, idx) {
+            var btn = document.createElement('button');
+            btn.innerHTML = opt.label + '<span class="move-meta">' + opt.sub + '</span>';
+            btn.onmouseenter = function () { ui.actionIndex = idx; updateCursorVisuals(); };
+            btn.onclick = opt.fn;
+            panel.appendChild(btn);
+          })(options[i], i);
+        }
+      } else if (menuType === 'fight') {
+        for (var m = 0; m < lead.moves.length; m++) {
+          (function (move, idx) {
+            var btn = document.createElement('button');
+            var info = move.category === 'damage'
+              ? 'PWR:' + move.power + ' ACC:' + move.acc + '%'
+              : 'STATUS ACC:' + move.acc + '%';
+            btn.innerHTML = move.name.toUpperCase() + '<span class="move-meta">[' + move.type + '] ' + info + '</span>';
+            btn.onmouseenter = function () { ui.actionIndex = idx; updateCursorVisuals(); };
+            btn.onclick = function () { runTurn(move); };
+            panel.appendChild(btn);
+          })(lead.moves[m], m);
+        }
+      } else if (menuType === 'bag') {
+        var items = [
+          { label: 'POKÉBOLA (x' + bag.pokeball + ')', sub: 'Capturar', fn: tryCapture },
+          { label: 'POÇÃO (x' + bag.potion + ')', sub: '+20 HP', fn: usePotion },
+          { label: 'CURA TOTAL (x' + bag.fullHeal + ')', sub: 'Limpa Status', fn: useFullHeal },
+          { label: 'TMs / HMs (' + ownedTms.length + ')', sub: 'Ensinar Golpe', fn: function () { renderBattleMenu('tm'); } }
+        ];
+        for (var b = 0; b < items.length; b++) {
+          (function (it, idx) {
+            var btn = document.createElement('button');
+            btn.innerHTML = it.label + '<span class="move-meta">' + it.sub + '</span>';
+            btn.onmouseenter = function () { ui.actionIndex = idx; updateCursorVisuals(); };
+            btn.onclick = it.fn;
+            panel.appendChild(btn);
+          })(items[b], b);
+        }
+      } else if (menuType === 'tm') {
+        for (var tIdx = 0; tIdx < Math.min(3, ownedTms.length); tIdx++) {
+          (function (code, idx) {
+            var tm = TM_HM_CATALOG[code];
+            var btn = document.createElement('button');
+            btn.innerHTML = tm.code + ' ' + tm.name + '<span class="move-meta">Ensinar a ' + lead.name + '</span>';
+            btn.onmouseenter = function () { ui.actionIndex = idx; updateCursorVisuals(); };
+            btn.onclick = async function () {
+              battle.busy = true;
+              toggleButtons(true);
+              teachTmToMon(lead, code);
+              setLog(lead.name + ' aprendeu ' + tm.name + ' (' + tm.code + ')!');
+              playBeep(660, 0.14);
+              await wait(950);
+              battle.busy = false;
+              renderBattleMenu('main');
+            };
+            panel.appendChild(btn);
+          })(ownedTms[tIdx], tIdx);
+        }
+        var backTm = document.createElement('button');
+        backTm.innerHTML = 'VOLTAR<span class="move-meta">[ESC]</span>';
+        backTm.onclick = function () { renderBattleMenu('main'); };
+        panel.appendChild(backTm);
+      } else if (menuType === 'team') {
+        for (var t = 0; t < team.length; t++) {
+          (function (mon, idx) {
+            var btn = document.createElement('button');
+            btn.innerHTML = mon.name + ' Lv.' + mon.level + '<span class="move-meta">HP:' + mon.hp + '/' + mon.maxHp + '</span>';
+            btn.disabled = (idx === 0 || mon.hp <= 0);
+            btn.onmouseenter = function () { ui.actionIndex = idx; updateCursorVisuals(); };
+            btn.onclick = function () { switchActiveMon(idx); };
+            panel.appendChild(btn);
+          })(team[t], t);
+        }
+        var backBtn = document.createElement('button');
+        backBtn.innerHTML = 'VOLTAR<span class="move-meta">[ESC]</span>';
+        backBtn.onclick = function () { renderBattleMenu('main'); };
+        panel.appendChild(backBtn);
+      }
+      updateCursorVisuals();
+    }
+
+    function fleeBattle() {
+      if (battle.busy) return;
+      if (battle.isTrainer) {
+        setLog('Não pode fugir de uma batalha contra treinador!');
+        playBeep(160, 0.12);
+        return;
+      }
+      setLog('Você fugiu em segurança!');
+      playBeep(320, 0.1);
+      setTimeout(openMap, 600);
+    }
+
+    async function switchActiveMon(index) {
+      if (battle.busy) return;
+      battle.busy = true;
+      toggleButtons(true);
+      var temp = team[0];
+      team[0] = team[index];
+      team[index] = temp;
+      resetBattleModifiers(team[0]);
+      loadPlayerMonToArena(team[0]);
+      updateBattleUI();
+      setLog('Vai, ' + team[0].name + '!');
+      playBeep(560, 0.14);
+      await wait(900);
+      var enemyMove = battle.enemy.moves[Math.floor(Math.random() * battle.enemy.moves.length)];
+      await performAction({ user: battle.enemy, target: team[0], move: enemyMove, isPlayer: false });
+      if (await checkBattleEnd()) return;
+      await applyEndOfTurnEffects();
+      if (await checkBattleEnd()) return;
+      setLog('O que ' + team[0].name + ' vai fazer?');
+      battle.busy = false;
+      renderBattleMenu('main');
+    }
+
+    async function usePotion() {
+      var lead = getActiveMon();
+      if (bag.potion <= 0) { setLog('Você não tem mais Poções!'); return; }
+      if (lead.hp >= lead.maxHp) { setLog('O HP de ' + lead.name + ' já está cheio!'); return; }
+      battle.busy = true;
+      toggleButtons(true);
+      bag.potion--;
+      lead.hp = Math.min(lead.maxHp, lead.hp + 20);
+      updateBattleUI();
+      setLog('Você usou Poção! ' + lead.name + ' recuperou HP!');
+      playBeep(620, 0.16);
+      await wait(1000);
+      var enemyMove = battle.enemy.moves[Math.floor(Math.random() * battle.enemy.moves.length)];
+      await performAction({ user: battle.enemy, target: lead, move: enemyMove, isPlayer: false });
+      if (await checkBattleEnd()) return;
+      battle.busy = false;
+      renderBattleMenu('main');
+    }
+
+    async function useFullHeal() {
+      var lead = getActiveMon();
+      if (bag.fullHeal <= 0) { setLog('Você não tem mais Cura Total!'); return; }
+      if (!lead.status) { setLog(lead.name + ' não tem nenhum status negativo!'); return; }
+      battle.busy = true;
+      toggleButtons(true);
+      bag.fullHeal--;
+      lead.status = null;
+      lead.sleepTurns = 0;
+      updateBattleUI();
+      setLog('Você usou Cura Total! ' + lead.name + ' está curado!');
+      playBeep(640, 0.16);
+      await wait(1000);
+      var enemyMove = battle.enemy.moves[Math.floor(Math.random() * battle.enemy.moves.length)];
+      await performAction({ user: battle.enemy, target: lead, move: enemyMove, isPlayer: false });
+      if (await checkBattleEnd()) return;
+      battle.busy = false;
+      renderBattleMenu('main');
+    }
+
+    async function tryCapture() {
+      if (battle.isTrainer) { setLog('Você não pode capturar o Pokémon de um treinador!'); playBeep(150, 0.12); return; }
+      if (bag.pokeball <= 0) { setLog('Você não tem mais Pokébolas!'); return; }
+      if (team.length >= 6) { setLog('Sua equipe já está cheia (6/6)! Libere espaço antes.'); return; }
+      battle.busy = true;
+      toggleButtons(true);
+      bag.pokeball--;
+      var enemy = battle.enemy;
+      var enemySprite = document.getElementById('enemy-sprite');
+      enemySprite.classList.add('capture-anim');
+      setLog('Você arremessou uma POKÉBOLA!');
+      playBeep(480, 0.15);
+      await wait(1200);
+      var hpFactor = (3 * enemy.maxHp - 2 * enemy.hp) / (3 * enemy.maxHp);
+      var statusBonus = (enemy.status === 'SLP' || enemy.status === 'PAR') ? 1.5 : (enemy.status ? 1.2 : 1.0);
+      var catchChance = Math.min(0.95, Math.max(0.25, hpFactor * 0.75 * statusBonus));
+      if (Math.random() < catchChance) {
+        enemySprite.classList.remove('capture-anim');
+        resetBattleModifiers(enemy);
+        team.push(enemy);
+        saveGame();
+        setLog('Gotcha! ' + enemy.name + ' foi capturado e entrou na equipe!');
+        playBeep(780, 0.35);
+        await wait(1500);
+        battle.busy = false;
+        openMap();
+        document.getElementById('map-msg').textContent = enemy.name + ' entrou para a equipe (' + team.length + '/6)!';
+      } else {
+        enemySprite.classList.remove('capture-anim');
+        setLog('Ah não! ' + enemy.name + ' escapou da Pokébola!');
+        playBeep(210, 0.18);
+        await wait(1100);
+        var lead = getActiveMon();
+        var enemyMove = enemy.moves[Math.floor(Math.random() * enemy.moves.length)];
+        await performAction({ user: enemy, target: lead, move: enemyMove, isPlayer: false });
+        if (await checkBattleEnd()) return;
+        battle.busy = false;
+        renderBattleMenu('main');
+      }
+    }
+
+    function formatBadges(mon) {
+      var tags = [];
+      if (mon.status) tags.push('[' + mon.status + ']');
+      if (mon.seeded) tags.push('[SEMENTE]');
+      if (mon.stages.atk > 0) tags.push('ATK+' + mon.stages.atk);
+      if (mon.stages.def < 0) tags.push('DEF' + mon.stages.def);
+      if (mon.stages.spd > 0) tags.push('VEL+' + mon.stages.spd);
+      return tags.join(' ');
+    }
+
+    function formatPartyPips(list) {
+      return list.map(function (m) {
+        return m.hp > 0 ? '●' : '○';
+      }).join(' ');
+    }
+
+    function setHpBar(el, pct) {
+      var clamped = Math.max(0, Math.min(100, pct));
+      el.style.width = clamped + '%';
+      el.classList.remove('mid', 'low');
+      if (clamped <= 25) el.classList.add('low');
+      else if (clamped <= 55) el.classList.add('mid');
+    }
+
+    function updateBattleUI() {
+      var p = getActiveMon();
+      var e = battle.enemy;
+      document.getElementById('player-name').textContent = p.name + ' Lv.' + p.level;
+      document.getElementById('player-party-pips').textContent = 'EQUIPE: ' + formatPartyPips(team);
+      document.getElementById('enemy-party-pips').textContent = 'TIME: ' + formatPartyPips(battle.enemyParty);
+      setHpBar(document.getElementById('player-hp'), (p.hp / p.maxHp) * 100);
+      setHpBar(document.getElementById('enemy-hp'), (e.hp / e.maxHp) * 100);
+      document.getElementById('hp-text').textContent = 'HP: ' + Math.max(0, p.hp) + '/' + p.maxHp;
+      document.getElementById('player-xp').style.width = Math.min(100, (p.xp / p.nextXp) * 100) + '%';
+      document.getElementById('player-status').textContent = formatBadges(p);
+      document.getElementById('enemy-status').textContent = formatBadges(e);
+    }
+
+    function toggleButtons(disabled) {
+      var btns = document.querySelectorAll('#action-panel button');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].disabled = disabled;
+      }
+    }
+
+    function animateSprite(id, cls) {
+      var el = document.getElementById(id);
+      el.classList.remove('shake', 'dodge');
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    async function performAction(ctx) {
+      var user = ctx.user;
+      var target = ctx.target;
+      var move = ctx.move;
+      var targetSpriteId = ctx.isPlayer ? 'enemy-sprite' : 'player-sprite';
+
+      if (user.hp <= 0) return;
+
+      if (user.status === 'SLP') {
+        if (user.sleepTurns > 0) {
+          user.sleepTurns--;
+          setLog(user.name + ' está dormindo profundamente...');
+          playBeep(240, 0.12);
+          await wait(900);
+          return;
+        } else {
+          user.status = null;
+          updateBattleUI();
+          setLog(user.name + ' acordou!');
+          await wait(700);
+        }
+      }
+
+      if (user.status === 'PAR' && Math.random() < 0.25) {
+        setLog(user.name + ' está paralisado e não conseguiu agir!');
+        playBeep(180, 0.14);
+        await wait(900);
+        return;
+      }
+
+      setLog(user.name + ' usou ' + move.name + '!');
+      playBeep(460, 0.09);
+      await wait(650);
+
+      if (Math.random() * 100 > move.acc) {
+        animateSprite(targetSpriteId, 'dodge');
+        setLog('O ataque de ' + user.name + ' errou!');
+        await wait(800);
+        return;
+      }
+
+      if (move.category === 'damage') {
+        var atkStat = getEffectiveStat(user, 'atk');
+        var defStat = getEffectiveStat(target, 'def');
+        var chart = TYPE_CHART[move.type] || {};
+        var eff = chart[target.type] !== undefined ? chart[target.type] : 1;
+        var stab = user.type === move.type ? 1.25 : 1;
+        var crit = Math.random() < (move.critRate || 0.06) ? 1.5 : 1;
+        var randFactor = 0.85 + Math.random() * 0.15;
+
+        var raw = (((2 * user.level) / 5 + 2) * move.power * (atkStat / Math.max(1, defStat))) / 18 + 2;
+        var dmg = Math.max(1, Math.floor(raw * eff * stab * crit * randFactor));
+
+        target.hp = Math.max(0, target.hp - dmg);
+        animateSprite(targetSpriteId, 'shake');
+        updateBattleUI();
+        playBeep(crit > 1 ? 720 : 300, 0.12);
+
+        var msg = 'Causou ' + dmg + ' de dano!';
+        if (crit > 1) msg += ' Acerto crítico!';
+        if (eff > 1) msg += ' Foi super efetivo!';
+        else if (eff < 1) msg += ' Não foi muito efetivo...';
+        setLog(msg);
+        await wait(950);
+
+        if (target.hp > 0 && move.status && move.statusChance && !target.status && Math.random() < move.statusChance) {
+          target.status = move.status;
+          updateBattleUI();
+          setLog(target.name + ' recebeu status [' + move.status + ']!');
+          await wait(800);
+        }
+      } else if (move.category === 'buff_atk') {
+        user.stages.atk = Math.min(6, user.stages.atk + 1);
+        updateBattleUI();
+        setLog('O ATK de ' + user.name + ' aumentou!');
+        await wait(800);
+      } else if (move.category === 'buff_spd') {
+        user.stages.spd = Math.min(6, user.stages.spd + 1);
+        updateBattleUI();
+        setLog('A VEL de ' + user.name + ' aumentou!');
+        await wait(800);
+      } else if (move.category === 'debuff_def') {
+        target.stages.def = Math.max(-6, target.stages.def - 1);
+        updateBattleUI();
+        setLog('A DEF de ' + target.name + ' caiu!');
+        await wait(800);
+      } else if (move.category === 'leech') {
+        target.seeded = true;
+        updateBattleUI();
+        setLog('Sementes foram plantadas em ' + target.name + '!');
+        await wait(800);
+      } else if (move.category === 'status') {
+        if (target.status) {
+          setLog(target.name + ' já tem um status!');
+        } else {
+          target.status = move.status;
+          if (move.status === 'SLP') target.sleepTurns = 1 + Math.floor(Math.random() * 2);
+          updateBattleUI();
+          setLog(target.name + ' foi afetado por [' + move.status + ']!');
+        }
+        await wait(800);
+      }
+    }
+
+    async function applyEndOfTurnEffects() {
+      var p = getActiveMon();
+      var e = battle.enemy;
+
+      if (p.hp > 0 && p.status === 'BRN') {
+        var bDmg = Math.max(1, Math.floor(p.maxHp / 8));
+        p.hp = Math.max(0, p.hp - bDmg);
+        updateBattleUI();
+        setLog(p.name + ' sofreu ' + bDmg + ' de dano por queimadura [BRN]!');
+        await wait(800);
+      }
+      if (e.hp > 0 && e.status === 'BRN') {
+        var ebDmg = Math.max(1, Math.floor(e.maxHp / 8));
+        e.hp = Math.max(0, e.hp - ebDmg);
+        updateBattleUI();
+        setLog(e.name + ' sofreu ' + ebDmg + ' de dano por queimadura [BRN]!');
+        await wait(800);
+      }
+      if (e.hp > 0 && e.seeded && p.hp > 0) {
+        var drain = Math.max(1, Math.floor(e.maxHp / 8));
+        e.hp = Math.max(0, e.hp - drain);
+        p.hp = Math.min(p.maxHp, p.hp + drain);
+        updateBattleUI();
+        setLog('Semente Sugadora drenou ' + drain + ' HP de ' + e.name + '!');
+        await wait(800);
+      }
+    }
+
+    async function awardXpAndCheckEvo(mon, enemy) {
+      var gained = enemy.level * 14 + (battle.isTrainer ? 20 : 5);
+      mon.xp += gained;
+      updateBattleUI();
+      setLog(mon.name + ' ganhou ' + gained + ' XP!');
+      playBeep(660, 0.14);
+      await wait(950);
+
+      while (mon.xp >= mon.nextXp) {
+        mon.xp -= mon.nextXp;
+        mon.level++;
+        mon.nextXp = mon.level * 25;
+        var sp = SPECIES[mon.speciesKey];
+        if (sp && sp.evoDex && sp.evoLevel && mon.level >= sp.evoLevel && DEX_TO_KEY[sp.evoDex]) {
+          var nextSp = SPECIES[DEX_TO_KEY[sp.evoDex]];
+          mon.speciesKey = nextSp.key;
+          mon.name = nextSp.name;
+          mon.type = nextSp.type;
+          mon.frontSprite = nextSp.frontSprite;
+          mon.backSprite = nextSp.backSprite;
+          setLog('O quê?! Seu Pokémon evoluiu para ' + mon.name + '!');
+          playBeep(880, 0.3);
+          await wait(1100);
+        }
+        var oldMax = mon.maxHp;
+        var stats = calcStatsForLevel(mon.speciesKey, mon.level);
+        mon.maxHp = stats.maxHp;
+        mon.atk = stats.atk;
+        mon.def = stats.def;
+        mon.spd = stats.spd;
+        mon.hp = Math.min(mon.maxHp, mon.hp + Math.max(1, mon.maxHp - oldMax));
+        loadPlayerMonToArena(mon);
+        updateBattleUI();
+        setLog(mon.name + ' subiu para o Lv.' + mon.level + '!');
+        await wait(900);
+      }
+      saveGame();
+    }
+
+    async function checkBattleEnd() {
+      var lead = getActiveMon();
+      var enemy = battle.enemy;
+
+      if (enemy.hp <= 0) {
+        setLog(enemy.name + ' foi derrotado!');
+        await wait(850);
+        await awardXpAndCheckEvo(lead, enemy);
+
+        var nextEnemyIdx = battle.enemyIndex + 1;
+        if (nextEnemyIdx < battle.enemyParty.length) {
+          setEnemyFromParty(nextEnemyIdx);
+          updateBattleUI();
+          setLog('Oponente enviou ' + battle.enemy.name + ' Lv.' + battle.enemy.level + '!');
+          playBeep(520, 0.14);
+          await wait(950);
+          setLog('O que ' + getActiveMon().name + ' vai fazer?');
+          battle.busy = false;
+          renderBattleMenu('main');
+          return true;
+        }
+
+        if (battle.isTrainer && battle.trainerType === 'gym_rock' && !badges.boulder) {
+          badges.boulder = true;
+          if (ownedTms.indexOf('TM39') === -1) ownedTms.push('TM39');
+          saveGame();
+          setLog('Você venceu o Líder Brock, ganhou a INSÍGNIA DA PEDRA e TM39 Rock Tomb!');
+          playBeep(920, 0.35);
+          await wait(1200);
+        } else if (battle.isTrainer && battle.trainerType === 'gym_water' && !badges.cascade) {
+          badges.cascade = true;
+          if (ownedTms.indexOf('TM03') === -1) ownedTms.push('TM03');
+          saveGame();
+          setLog('Você venceu a Líder Misty, ganhou a INSÍGNIA DA CASCATA e TM03 Water Pulse!');
+          playBeep(980, 0.35);
+          await wait(1200);
+        } else {
+          saveGame();
+        }
+
+        battle.busy = false;
+        openMap();
+        document.getElementById('map-msg').textContent = 'Vitória! Progresso salvo automaticamente.';
+        return true;
+      }
+
+      if (lead.hp <= 0) {
+        setLog(lead.name + ' desmaiou!');
+        await wait(900);
+        var nextIdx = -1;
+        for (var i = 0; i < team.length; i++) {
+          if (team[i].hp > 0) { nextIdx = i; break; }
+        }
+        if (nextIdx !== -1) {
+          var temp = team[0];
+          team[0] = team[nextIdx];
+          team[nextIdx] = temp;
+          resetBattleModifiers(team[0]);
+          loadPlayerMonToArena(team[0]);
+          updateBattleUI();
+          setLog('Vai, ' + team[0].name + '!');
+          await wait(900);
+          battle.busy = false;
+          renderBattleMenu('main');
+          return true;
+        } else {
+          setLog('Sua equipe inteira desmaiou! Voltando ao ponto de cura...');
+          await wait(1200);
+          battle.busy = false;
+          openMap();
+          healParty();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    async function runTurn(playerMove) {
+      if (battle.busy) return;
+      battle.busy = true;
+      toggleButtons(true);
+
+      var lead = getActiveMon();
+      var enemy = battle.enemy;
+      var enemyMove = enemy.moves[Math.floor(Math.random() * enemy.moves.length)];
+
+      var pSpd = getEffectiveStat(lead, 'spd');
+      var eSpd = getEffectiveStat(enemy, 'spd');
+      var playerFirst = pSpd >= eSpd;
+
+      var firstCtx = playerFirst
+        ? { user: lead, target: enemy, move: playerMove, isPlayer: true }
+        : { user: enemy, target: lead, move: enemyMove, isPlayer: false };
+
+      var secondCtx = playerFirst
+        ? { user: enemy, target: lead, move: enemyMove, isPlayer: false }
+        : { user: lead, target: enemy, move: playerMove, isPlayer: true };
+
+      await performAction(firstCtx);
+      if (await checkBattleEnd()) return;
+
+      await performAction(secondCtx);
+      if (await checkBattleEnd()) return;
+
+      await applyEndOfTurnEffects();
+      if (await checkBattleEnd()) return;
+
+      setLog('O que ' + getActiveMon().name + ' vai fazer?');
+      battle.busy = false;
+      renderBattleMenu('main');
+    }
+  </script>
+</body>
+</html>
